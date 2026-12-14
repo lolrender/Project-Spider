@@ -12,5 +12,7 @@
       <HintPath>vendor/HIDMaestro.Core.dll</HintPath>
       <Private>true</Private>
     </Reference>
+    <Compile Include="../../src/ProjectSpider/WheelReport.cs" Link="WheelReport.cs" />
+    <Compile Include="../../src/ProjectSpider/HidWheelReportEncoder.cs" Link="HidWheelReportEncoder.cs" />
   </ItemGroup>
 </Project>
