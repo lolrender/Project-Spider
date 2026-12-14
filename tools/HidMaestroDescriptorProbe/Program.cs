@@ -1,4 +1,5 @@
 using HIDMaestro;
+using ProjectSpider;
 
 // Descriptor-only experiment. Deliberately do not construct HMContext,
 // call CreateController, or call any driver installation API.
@@ -44,7 +45,7 @@ var expectedAxes = new[]
 
 var actualAxes = profile.AvailableAxes;
 
-Console.WriteLine("Project Spider — HIDMaestro descriptor-only probe");
+Console.WriteLine("Project Spider — HIDMaestro descriptor and report-encoder probe");
 Console.WriteLine("No virtual device was created. No driver API was called.");
 Console.WriteLine();
 Console.WriteLine($"Profile type:       {profile.Type}");
@@ -70,11 +71,80 @@ var profileMatches =
     axesMatch &&
     profile.ButtonCount == 8 &&
     profile.HasHat &&
-    profile.InputReportSize == 8;
+    profile.InputReportSize == HidWheelReportEncoder.ReportLength;
 
 Console.WriteLine();
 Console.WriteLine(profileMatches
-    ? "PASS: descriptor contains separate steering, accelerator, and brake axes, eight buttons, and a hat switch."
+    ? "PASS: descriptor matches the eight-byte wheel report layout."
     : "FAIL: descriptor did not match the expected wheel layout.");
 
-return profileMatches ? 0 : 1;
+var encoderChecksPassed = RunEncoderChecks();
+
+Console.WriteLine();
+Console.WriteLine(profileMatches && encoderChecksPassed
+    ? "PASS: descriptor and report encoder checks passed."
+    : "FAIL: one or more descriptor or report encoder checks failed.");
+
+return profileMatches && encoderChecksPassed ? 0 : 1;
+
+static bool RunEncoderChecks()
+{
+    var checks = new (string Name, WheelReport Input, string Expected)[]
+    {
+        (
+            "Centered wheel and released pedals",
+            new WheelReport(0x8000, 0, 0, 0, 0),
+            "0000000000000008"
+        ),
+        (
+            "Full steering and pedal ranges",
+            new WheelReport(0x0000, 1023, 1023, 0, 0),
+            "0080ffffffff0008"
+        ),
+        (
+            "All eight physical buttons",
+            new WheelReport(0x8000, 0, 0, 0xFC, 0x30),
+            "000000000000ff08"
+        ),
+        (
+            "Diagonal D-pad maps to hat direction",
+            new WheelReport(0x8000, 0, 0, 0, 0x09),
+            "0000000000000001"
+        ),
+        (
+            "Opposing D-pad directions map to neutral",
+            new WheelReport(0x8000, 0, 0, 0, 0x03),
+            "0000000000000008"
+        ),
+        (
+            "Out-of-range pedal values are clamped",
+            new WheelReport(0xFFFF, ushort.MaxValue, ushort.MaxValue, 0, 0),
+            "ff7fffffffffff08"
+        )
+    };
+
+    var passed = 0;
+
+    Console.WriteLine("Encoder checks:");
+
+    foreach (var check in checks)
+    {
+        var actual = Convert.ToHexString(HidWheelReportEncoder.Encode(check.Input));
+        var success = actual == check.Expected;
+
+        Console.WriteLine($"  {(success ? "PASS" : "FAIL")}: {check.Name}");
+
+        if (!success)
+        {
+            Console.WriteLine($"    Expected: {check.Expected}");
+            Console.WriteLine($"    Actual:   {actual}");
+        }
+        else
+        {
+            passed++;
+        }
+    }
+
+    Console.WriteLine($"Encoder checks passed: {passed}/{checks.Length}");
+    return passed == checks.Length;
+}
