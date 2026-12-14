@@ -170,8 +170,9 @@ static void Render(WheelReport report)
     if (report.RightPaddle) buttons.Add("RIGHT PADDLE");
 
     var buttonText = buttons.Count == 0 ? "none" : string.Join(", ", buttons);
+    var steeringText = report.SteeringCentered.ToString("+0.000;-0.000;0.000");
     var line =
-        $"STEER {report.SteeringRaw,5} ({report.SteeringCentered,+0.000;-0.000;0.000})  " +
+        $"STEER {report.SteeringRaw,5} ({steeringText})  " +
         $"THROTTLE {report.ThrottleRaw,4} ({report.ThrottlePercent,5:0.0}%)  " +
         $"BRAKE {report.BrakeRaw,4} ({report.BrakePercent,5:0.0}%)  " +
         $"BUTTONS [{buttonText}]";
