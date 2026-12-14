@@ -6,7 +6,7 @@ The goal is to turn the wheel into a proper PC racing-wheel input device with in
 
 ## Current development status
 
-The current prototype reads raw USB/GIP input and has a HIDMaestro wheel-output adapter connected to the input loop. The descriptor, eight-byte report encoder, and adapter submission boundary have passed offline tests. Virtual controller creation and driver installation are deliberately not enabled yet.
+The current prototype reads raw USB/GIP input and includes a HIDMaestro wheel-output adapter. The descriptor, eight-byte report encoder, normal report submission, and neutral shutdown report have passed offline tests. The USB session cleanup path submits a neutral report whenever an output adapter is attached. Virtual controller creation and driver installation are deliberately not enabled yet.
 
 **Not implemented yet:** creating the HIDMaestro virtual controller, verifying Windows DirectInput/Assetto Corsa recognition, calibration UI, profiles, installer, and production-ready plug-and-play behavior.
 
@@ -19,7 +19,7 @@ The current prototype reads raw USB/GIP input and has a HIDMaestro wheel-output 
 - Native libusb runtime is supplied by the `UsbDotNet.LibUsbNative` package and copied to build output automatically
 - Close WheelBridge or any other application currently using the wheel before running Spider
 
-Spider's current runtime does not create a virtual controller or install, replace, or modify device drivers. It only opens the already-configured wheel. The HIDMaestro output adapter is present but remains disconnected from a live controller until an explicit, separately reviewed creation path is added. The native libusb runtime is distributed by its NuGet package with its LGPL license notice; see the package metadata and bundled `LICENSE.libusb`.
+Spider's current runtime does not create a virtual controller or install, replace, or modify device drivers. It only opens the already-configured wheel. The HIDMaestro output adapter is present but remains disconnected from a live controller until an explicit, separately reviewed creation path is added. Its neutral-report cleanup hook is therefore currently dormant; no virtual device is created. The native libusb runtime is distributed by its NuGet package with its LGPL license notice; see the package metadata and bundled `LICENSE.libusb`.
 
 ## Build and run
 
@@ -37,7 +37,7 @@ Press Ctrl+C to stop.
 - `src/ProjectSpider/WheelReport.cs`: independent parsing of wheel input frames.
 - `src/ProjectSpider/Program.cs`: USB discovery, GIP session, diagnostic display, and gated output forwarding.
 - `src/ProjectSpider/HidWheelReportEncoder.cs`: converts physical input into the eight-byte HID wheel report.
-- `src/ProjectSpider/HidMaestroWheelOutput.cs`: submits encoded reports to an already-created HIDMaestro controller; it does not create or install one.
+- `src/ProjectSpider/HidMaestroWheelOutput.cs`: submits encoded reports and a neutral all-controls-released report to an already-created HIDMaestro controller; it does not create, install, or dispose one.
 
 The input layer is deliberately separate from output. The next engineering milestone is a wheel-oriented virtual output backend, beginning with a testable DirectInput-compatible path. A true custom HID/VHF driver remains a separate, more involved option.
 
