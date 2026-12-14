@@ -3,17 +3,33 @@ using HIDMaestro;
 namespace ProjectSpider;
 
 /// <summary>
+/// Receives one complete raw HID input report. The span is valid only for the
+/// duration of the call; implementations must copy it if they need to retain it.
+/// </summary>
+public delegate void HidRawReportSubmitter(ReadOnlySpan<byte> report);
+
+/// <summary>
 /// Sends encoded Ferrari 458 Spider reports to an already-created
 /// HIDMaestro controller. This adapter does not create, install, or dispose
 /// the controller; its owner controls the controller lifecycle.
 /// </summary>
 public sealed class HidMaestroWheelOutput
 {
-    private readonly HMController _controller;
+    private readonly HidRawReportSubmitter _submitRawReport;
 
     public HidMaestroWheelOutput(HMController controller)
+        : this((controller ?? throw new ArgumentNullException(nameof(controller))).SubmitRawReport)
     {
-        _controller = controller ?? throw new ArgumentNullException(nameof(controller));
+    }
+
+    /// <summary>
+    /// Testable submission boundary. Production passes HMController.SubmitRawReport;
+    /// offline tests can supply a sink without creating a virtual device.
+    /// </summary>
+    public HidMaestroWheelOutput(HidRawReportSubmitter submitRawReport)
+    {
+        _submitRawReport = submitRawReport ??
+            throw new ArgumentNullException(nameof(submitRawReport));
     }
 
     /// <summary>
@@ -24,6 +40,6 @@ public sealed class HidMaestroWheelOutput
     {
         Span<byte> buffer = stackalloc byte[HidWheelReportEncoder.ReportLength];
         HidWheelReportEncoder.Write(report, buffer);
-        _controller.SubmitRawReport(buffer);
+        _submitRawReport(buffer);
     }
 }
