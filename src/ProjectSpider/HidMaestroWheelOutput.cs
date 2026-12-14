@@ -15,6 +15,9 @@ public delegate void HidRawReportSubmitter(ReadOnlySpan<byte> report);
 /// </summary>
 public sealed class HidMaestroWheelOutput
 {
+    private static readonly WheelReport NeutralReport =
+        new(WheelReport.SteeringCenter, 0, 0, 0, 0);
+
     private readonly HidRawReportSubmitter _submitRawReport;
 
     public HidMaestroWheelOutput(HMController controller)
@@ -42,4 +45,10 @@ public sealed class HidMaestroWheelOutput
         HidWheelReportEncoder.Write(report, buffer);
         _submitRawReport(buffer);
     }
+
+    /// <summary>
+    /// Releases every axis, button, and the hat switch. Call when the physical
+    /// wheel disconnects or the input session is shutting down.
+    /// </summary>
+    public void SubmitNeutral() => Submit(NeutralReport);
 }
