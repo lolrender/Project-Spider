@@ -6,10 +6,11 @@ using ProjectSpider;
 const int VendorId = 0x044F;
 const int ProductId = 0xB671;
 
-// Intentionally remains null until a separately approved HIDMaestro
-// controller-creation path is implemented. When attached, this session owns
-// cleanup through its HMContext; it never creates or installs a controller.
-HidMaestroControllerSession? controllerSession = null;
+// Virtual output is opt-in and requires an interactive, explicit confirmation.
+// Normal startup remains input-diagnostic-only.
+using var controllerSession = args.Contains("--enable-virtual-wheel", StringComparer.OrdinalIgnoreCase)
+    ? HidMaestroVirtualWheelFactory.CreateAfterConsent()
+    : null;
 
 using var cancellation = new CancellationTokenSource();
 Console.CancelKeyPress += (_, eventArgs) =>
@@ -20,7 +21,9 @@ Console.CancelKeyPress += (_, eventArgs) =>
 
 Console.WriteLine("Project Spider — USB input diagnostic");
 Console.WriteLine("Ferrari 458 Spider (044F:B671)");
-Console.WriteLine("This prototype reads input only. Press Ctrl+C to exit.");
+Console.WriteLine(controllerSession is null
+    ? "Input diagnostic only. Pass --enable-virtual-wheel to opt in to gated virtual output."
+    : "Virtual wheel output is enabled. Press Ctrl+C to exit.");
 Console.WriteLine();
 
 while (!cancellation.IsCancellationRequested)
@@ -120,6 +123,7 @@ while (!cancellation.IsCancellationRequested)
 
                 if (firstReport is not null)
                 {
+                    controllerSession?.SetPhysicalWheelConnected(true);
                     controllerSession?.Submit(firstReport);
                     Render(firstReport);
                     lastPaint = DateTime.UtcNow;
@@ -144,6 +148,7 @@ while (!cancellation.IsCancellationRequested)
 
                     // Forward every valid input frame to the output adapter.
                     // Diagnostic rendering is throttled separately below.
+                    controllerSession?.SetPhysicalWheelConnected(true);
                     controllerSession?.Submit(report!);
 
                     if (DateTime.UtcNow - lastPaint < TimeSpan.FromMilliseconds(80))
