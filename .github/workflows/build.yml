@@ -18,3 +18,11 @@ jobs:
         run: dotnet restore src/ProjectSpider/ProjectSpider.csproj
       - name: Build
         run: dotnet build src/ProjectSpider/ProjectSpider.csproj --configuration Release --no-restore
+      - name: Verify native USB runtime
+        shell: pwsh
+        run: |
+          $nativeDll = "src/ProjectSpider/bin/Release/net8.0-windows/libusb-1.0.dll"
+          if (-not (Test-Path $nativeDll)) {
+            throw "Native libusb runtime was not copied to the application output."
+          }
+          Get-Item $nativeDll | Select-Object FullName, Length
