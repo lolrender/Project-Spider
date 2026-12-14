@@ -96,18 +96,24 @@ public static class HidMaestroVirtualWheelFactory
     {
         var descriptor = new HidDescriptorBuilder()
             .Joystick()
+            // Use the standard Generic Desktop axes that DirectInput and
+            // joy.cpl expose consistently: X for centered steering, Z and
+            // Rz for the two independent unidirectional pedals. The
+            // Simulation Controls usages (Steering/Accelerator/Brake) are
+            // meaningful HID usages but do not produce the conventional
+            // DirectInput wheel-axis layout in joy.cpl.
             .AddAxis(
-                HMAxis.Steering,
+                HMAxis.X,
                 bits: 16,
                 logicalMin: -32768,
                 logicalMax: 32767)
             .AddAxis(
-                HMAxis.Accelerator,
+                HMAxis.Z,
                 bits: 16,
                 logicalMin: 0,
                 logicalMax: 65535)
             .AddAxis(
-                HMAxis.Brake,
+                HMAxis.Rz,
                 bits: 16,
                 logicalMin: 0,
                 logicalMax: 65535)
