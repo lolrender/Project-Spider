@@ -68,10 +68,9 @@ while (!cancellation.IsCancellationRequested)
                     continue;
                 }
 
-                var firstPacketSpan = firstPacket.AsSpan(0, Math.Clamp(firstPacketLength, 0, firstPacket.Length));
                 WheelReport? firstReport = null;
 
-                if (GipProtocol.IsAnnounce(firstPacketSpan))
+                if (GipProtocol.IsAnnounce(firstPacket.AsSpan(0, Math.Clamp(firstPacketLength, 0, firstPacket.Length))))
                 {
                     var deviceId = (byte)(firstPacket[1] & 0x0F);
                     Console.WriteLine($"GIP announce received (device ID {deviceId}). Sending startup handshake...");
@@ -96,13 +95,15 @@ while (!cancellation.IsCancellationRequested)
 
                     Console.WriteLine("Handshake sent. Waiting for input frames...");
                 }
-                else if (WheelReport.TryParse(firstPacketSpan, out firstReport))
+                else if (WheelReport.TryParse(
+                    firstPacket.AsSpan(0, Math.Clamp(firstPacketLength, 0, firstPacket.Length)),
+                    out firstReport))
                 {
                     Console.WriteLine("Wheel is already streaming GIP input. Skipping the startup handshake.");
                 }
                 else
                 {
-                    Console.WriteLine($"Unexpected GIP packet ({firstPacketLength} bytes): {Convert.ToHexString(firstPacketSpan)}");
+                    Console.WriteLine($"Unexpected GIP packet ({firstPacketLength} bytes): {Convert.ToHexString(firstPacket.AsSpan(0, Math.Clamp(firstPacketLength, 0, firstPacket.Length)))}");
                     Console.WriteLine("Reconnecting in a moment...");
                     await Task.Delay(1500, cancellation.Token);
                     continue;
