@@ -89,13 +89,14 @@ Console.WriteLine(profileMatches
 
 var encoderChecksPassed = RunEncoderChecks();
 var outputBoundaryPassed = RunOutputBoundaryCheck();
+var lifecyclePassed = RunLifecycleCheck();
 
 Console.WriteLine();
-Console.WriteLine(profileMatches && encoderChecksPassed && outputBoundaryPassed
-    ? "PASS: descriptor, report encoder, and output-boundary checks passed."
-    : "FAIL: one or more descriptor, encoder, or output-boundary checks failed.");
+Console.WriteLine(profileMatches && encoderChecksPassed && outputBoundaryPassed && lifecyclePassed
+    ? "PASS: descriptor, encoder, output-boundary, and lifecycle checks passed."
+    : "FAIL: one or more descriptor, encoder, output-boundary, or lifecycle checks failed.");
 
-return profileMatches && encoderChecksPassed && outputBoundaryPassed ? 0 : 1;
+return profileMatches && encoderChecksPassed && outputBoundaryPassed && lifecyclePassed ? 0 : 1;
 
 static bool RunEncoderChecks()
 {
@@ -198,4 +199,61 @@ static bool RunOutputBoundaryCheck()
     }
 
     return forwardingPassed && neutralPassed;
+}
+
+
+static bool RunLifecycleCheck()
+{
+    var submitted = new List<byte[]>();
+    var owner = new ProbeControllerOwner();
+    var output = new HidMaestroWheelOutput(report => submitted.Add(report.ToArray()));
+    var session = new HidMaestroControllerSession(output, owner);
+    var input = new WheelReport(0x7000, 800, 250, 0xFC, 0x30);
+    var expectedInput = HidWheelReportEncoder.Encode(input);
+    var expectedNeutral = HidWheelReportEncoder.Encode(
+        new WheelReport(WheelReport.SteeringCenter, 0, 0, 0, 0));
+
+    session.Submit(input);
+    session.SetPhysicalWheelConnected(false);
+    session.SetPhysicalWheelConnected(false);
+    session.Submit(input);
+    session.SetPhysicalWheelConnected(true);
+    session.Submit(input);
+    session.Dispose();
+    session.Dispose();
+
+    var disposedSubmitThrows = false;
+    try
+    {
+        session.Submit(input);
+    }
+    catch (ObjectDisposedException)
+    {
+        disposedSubmitThrows = true;
+    }
+
+    var passed = submitted.Count == 4 &&
+                 submitted[0].SequenceEqual(expectedInput) &&
+                 submitted[1].SequenceEqual(expectedNeutral) &&
+                 submitted[2].SequenceEqual(expectedInput) &&
+                 submitted[3].SequenceEqual(expectedNeutral) &&
+                 owner.DisposeCount == 1 &&
+                 disposedSubmitThrows;
+
+    Console.WriteLine();
+    Console.WriteLine("Controller lifecycle checks:");
+    Console.WriteLine($"  {(submitted.Count == 4 ? "PASS" : "FAIL")}: active reports forward; disconnected reports are ignored");
+    Console.WriteLine($"  {(submitted.Count >= 2 && submitted[1].SequenceEqual(expectedNeutral) ? "PASS" : "FAIL")}: disconnect sends a neutral report exactly once");
+    Console.WriteLine($"  {(submitted.Count == 4 && submitted[3].SequenceEqual(expectedNeutral) ? "PASS" : "FAIL")}: shutdown sends a final neutral report");
+    Console.WriteLine($"  {(owner.DisposeCount == 1 ? "PASS" : "FAIL")}: controller owner is disposed exactly once");
+    Console.WriteLine($"  {(disposedSubmitThrows ? "PASS" : "FAIL")}: submissions after disposal are rejected");
+
+    return passed;
+}
+
+sealed class ProbeControllerOwner : IDisposable
+{
+    public int DisposeCount { get; private set; }
+
+    public void Dispose() => DisposeCount++;
 }
