@@ -169,18 +169,33 @@ static bool RunOutputBoundaryCheck()
 
     output.Submit(input);
 
-    var success = submitted is not null && submitted.SequenceEqual(expected) &&
-                  submitted.Length == HidWheelReportEncoder.ReportLength;
+    var forwardingPassed = submitted is not null &&
+                           submitted.SequenceEqual(expected) &&
+                           submitted.Length == HidWheelReportEncoder.ReportLength;
+
+    output.SubmitNeutral();
+    var expectedNeutral = HidWheelReportEncoder.Encode(
+        new WheelReport(WheelReport.SteeringCenter, 0, 0, 0, 0));
+    var neutralPassed = submitted is not null &&
+                        submitted.SequenceEqual(expectedNeutral) &&
+                        submitted.Length == HidWheelReportEncoder.ReportLength;
 
     Console.WriteLine();
-    Console.WriteLine("Output-boundary check:");
-    Console.WriteLine($"  {(success ? "PASS" : "FAIL")}: adapter submits the complete encoded eight-byte report");
+    Console.WriteLine("Output-boundary checks:");
+    Console.WriteLine($"  {(forwardingPassed ? "PASS" : "FAIL")}: adapter submits the complete encoded eight-byte report");
+    Console.WriteLine($"  {(neutralPassed ? "PASS" : "FAIL")}: shutdown neutral report releases axes, buttons, and hat");
 
-    if (!success)
+    if (!forwardingPassed)
     {
         Console.WriteLine($"    Expected: {Convert.ToHexString(expected)}");
         Console.WriteLine($"    Actual:   {(submitted is null ? "<no report>" : Convert.ToHexString(submitted))}");
     }
 
-    return success;
+    if (!neutralPassed)
+    {
+        Console.WriteLine($"    Expected neutral: {Convert.ToHexString(expectedNeutral)}");
+        Console.WriteLine($"    Actual:           {(submitted is null ? "<no report>" : Convert.ToHexString(submitted))}");
+    }
+
+    return forwardingPassed && neutralPassed;
 }
