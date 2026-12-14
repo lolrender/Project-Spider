@@ -15,9 +15,10 @@ The first milestone is a raw-USB diagnostic application. It detects the wheel th
 - Windows 10/11 x64
 - .NET 8 SDK
 - The wheel bound to WinUSB
+- Native libusb runtime is supplied by the `UsbDotNet.LibUsbNative` package and copied to build output automatically
 - Close WheelBridge or any other application currently using the wheel before running Spider
 
-Spider's diagnostic prototype does not install, replace, or modify device drivers. It only opens the already-configured wheel.
+Spider's diagnostic prototype does not install, replace, or modify device drivers. It only opens the already-configured wheel. The native libusb runtime is distributed by its NuGet package with its LGPL license notice; see the package metadata and bundled `LICENSE.libusb`.
 
 ## Build and run
 
