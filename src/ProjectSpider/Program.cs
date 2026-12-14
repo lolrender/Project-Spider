@@ -155,7 +155,21 @@ while (!cancellation.IsCancellationRequested)
             }
             finally
             {
-                wheel.Close();
+                // If a virtual output is attached in a future approved runtime
+                // path, release all controls before closing the physical session.
+                try
+                {
+                    wheelOutput?.SubmitNeutral();
+                }
+                catch (Exception outputException)
+                {
+                    Console.WriteLine();
+                    Console.WriteLine($"Could not submit the neutral wheel report: {outputException.Message}");
+                }
+                finally
+                {
+                    wheel.Close();
+                }
             }
         }
         finally
