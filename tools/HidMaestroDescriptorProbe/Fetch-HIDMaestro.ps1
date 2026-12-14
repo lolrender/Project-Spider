@@ -17,13 +17,13 @@ try {
 
     Expand-Archive -LiteralPath $archivePath -DestinationPath $tempDirectory -Force
 
-    $matches = @(Get-ChildItem -LiteralPath $tempDirectory -Filter "HIDMaestro.Core.dll" -File -Recurse)
-    if ($matches.Count -ne 1) {
-        throw "Expected exactly one HIDMaestro.Core.dll in the release archive; found $($matches.Count)."
+    $dllMatches = @(Get-ChildItem -LiteralPath $tempDirectory -Filter "HIDMaestro.Core.dll" -File -Recurse)
+    if ($dllMatches.Count -ne 1) {
+        throw "Expected exactly one HIDMaestro.Core.dll in the release archive; found $($dllMatches.Count)."
     }
 
     $destination = Join-Path $vendorDirectory "HIDMaestro.Core.dll"
-    Copy-Item -LiteralPath $matches[0].FullName -Destination $destination -Force
+    Copy-Item -LiteralPath $dllMatches[0].FullName -Destination $destination -Force
 
     Write-Host "SDK copied to: $destination"
     Write-Host "This script only downloads and extracts the SDK assembly."
