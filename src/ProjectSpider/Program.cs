@@ -62,9 +62,16 @@ while (!cancellation.IsCancellationRequested)
                 var announceResult = reader.Read(announce, 1500, out var announceLength);
 
                 if (announceResult != Error.Success ||
-                    !GipProtocol.IsAnnounce(announce.AsSpan(0, Math.Max(0, announceLength))))
+                    !GipProtocol.IsAnnounce(announce.AsSpan(0, Math.Clamp(announceLength, 0, announce.Length))))
                 {
-                    Console.WriteLine("No GIP announce received. Reconnecting in a moment...");
+                    Console.WriteLine($"USB read result: {announceResult}; bytes received: {announceLength}.");
+                    if (announceLength > 0)
+                    {
+                        var receivedLength = Math.Clamp(announceLength, 0, announce.Length);
+                        Console.WriteLine($"USB data: {Convert.ToHexString(announce.AsSpan(0, receivedLength))}");
+                    }
+
+                    Console.WriteLine("No valid GIP announce received. Reconnecting in a moment...");
                     await Task.Delay(1500, cancellation.Token);
                     continue;
                 }
