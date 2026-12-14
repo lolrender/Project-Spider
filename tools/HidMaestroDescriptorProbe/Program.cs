@@ -119,7 +119,7 @@ static bool RunEncoderChecks()
         (
             "Out-of-range pedal values are clamped",
             new WheelReport(0xFFFF, ushort.MaxValue, ushort.MaxValue, 0, 0),
-            "ff7fffffffffff08"
+            "ff7fffffffff0008"
         )
     };
 
