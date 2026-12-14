@@ -13,4 +13,16 @@
     <PackageReference Include="LibUsbDotNet" Version="3.0.224" />
     <PackageReference Include="UsbDotNet.LibUsbNative" Version="1.4.2" />
   </ItemGroup>
+  <Target Name="CopyLibUsbNativeRuntime" AfterTargets="Build" Condition="'$(OS)' == 'Windows_NT' and '$(PlatformTarget)' == 'x64'">
+    <PropertyGroup>
+      <LibUsbNativePackage>$(NuGetPackageRoot)usbdotnet.libusbnative/1.4.2</LibUsbNativePackage>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(LibUsbNativePackage)/runtimes/win-x64/native/libusb-1.0.dll')"
+           Text="The UsbDotNet.LibUsbNative x64 runtime DLL was not found in the NuGet package cache." />
+    <Copy SourceFiles="$(LibUsbNativePackage)/runtimes/win-x64/native/libusb-1.0.dll"
+          DestinationFolder="$(OutDir)" />
+    <Copy SourceFiles="$(LibUsbNativePackage)/licenses/LICENSE.libusb"
+          DestinationFolder="$(OutDir)"
+          Condition="Exists('$(LibUsbNativePackage)/licenses/LICENSE.libusb')" />
+  </Target>
 </Project>
