@@ -7,17 +7,17 @@ using ProjectSpider;
 var descriptor = new HidDescriptorBuilder()
     .Joystick()
     .AddAxis(
-        HMAxis.Steering,
+        HMAxis.X,
         bits: 16,
         logicalMin: -32768,
         logicalMax: 32767)
     .AddAxis(
-        HMAxis.Accelerator,
+        HMAxis.Slider,
         bits: 16,
         logicalMin: 0,
         logicalMax: 65535)
     .AddAxis(
-        HMAxis.Brake,
+        HMAxis.Dial,
         bits: 16,
         logicalMin: 0,
         logicalMax: 65535)
@@ -38,9 +38,9 @@ var profile = new HMProfileBuilder()
 
 var expectedAxes = new[]
 {
-    HMAxis.Steering,
-    HMAxis.Accelerator,
-    HMAxis.Brake
+    HMAxis.X,
+    HMAxis.Slider,
+    HMAxis.Dial
 };
 
 var actualAxes = profile.AvailableAxes;
