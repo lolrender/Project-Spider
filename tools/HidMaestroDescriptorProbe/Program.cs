@@ -48,6 +48,15 @@ var actualAxes = profile.AvailableAxes;
 Console.WriteLine("Project Spider — HIDMaestro descriptor and report-encoder probe");
 Console.WriteLine("No virtual device was created. No driver API was called.");
 Console.WriteLine();
+// Resolve the backend and inspect driver presence only. These APIs are read-only
+// and do not install a driver or create a virtual device.
+using var context = new HMContext();
+var resolvedBackend = context.ResolveBackend(profile);
+
+Console.WriteLine($"Machine backend:    {HMContext.MachineBackend}");
+Console.WriteLine($"Resolved backend:   {resolvedBackend}");
+Console.WriteLine($"Driver installed:   {context.IsDriverInstalled}");
+Console.WriteLine();
 Console.WriteLine($"Profile type:       {profile.Type}");
 Console.WriteLine($"Descriptor bytes:   {profile.GetDescriptorBytes()?.Length ?? 0}");
 Console.WriteLine($"Input report bytes: {profile.InputReportSize}");
