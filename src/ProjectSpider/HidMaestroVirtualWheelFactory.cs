@@ -18,7 +18,7 @@ public static class HidMaestroVirtualWheelFactory
     private const ushort DevelopmentVendorId = 0xFFFF;
     private const ushort DevelopmentProductId = 0x0001;
 
-    public static HidMaestroControllerSession CreateAfterConsent()
+    public static HidMaestroControllerSession? CreateAfterConsent()
     {
         if (!IsAdministrator())
         {
@@ -49,7 +49,7 @@ public static class HidMaestroVirtualWheelFactory
         if (!string.Equals(Console.ReadLine(), Confirmation, StringComparison.Ordinal))
         {
             Console.WriteLine("Cancelled. Continuing in input-diagnostic-only mode.");
-            return null!;
+            return null;
         }
 
         // HMContext starts SDK prewarm work in its constructor. Keep that
