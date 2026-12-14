@@ -7,9 +7,9 @@ const int VendorId = 0x044F;
 const int ProductId = 0xB671;
 
 // Intentionally remains null until a separately approved HIDMaestro
-// controller-creation path is implemented. The USB input loop can forward
-// reports through this adapter without owning or creating the virtual device.
-HidMaestroWheelOutput? wheelOutput = null;
+// controller-creation path is implemented. When attached, this session owns
+// cleanup through its HMContext; it never creates or installs a controller.
+HidMaestroControllerSession? controllerSession = null;
 
 using var cancellation = new CancellationTokenSource();
 Console.CancelKeyPress += (_, eventArgs) =>
@@ -120,7 +120,7 @@ while (!cancellation.IsCancellationRequested)
 
                 if (firstReport is not null)
                 {
-                    wheelOutput?.Submit(firstReport);
+                    controllerSession?.Submit(firstReport);
                     Render(firstReport);
                     lastPaint = DateTime.UtcNow;
                 }
@@ -144,7 +144,7 @@ while (!cancellation.IsCancellationRequested)
 
                     // Forward every valid input frame to the output adapter.
                     // Diagnostic rendering is throttled separately below.
-                    wheelOutput?.Submit(report!);
+                    controllerSession?.Submit(report!);
 
                     if (DateTime.UtcNow - lastPaint < TimeSpan.FromMilliseconds(80))
                         continue;
@@ -155,16 +155,16 @@ while (!cancellation.IsCancellationRequested)
             }
             finally
             {
-                // If a virtual output is attached in a future approved runtime
-                // path, release all controls before closing the physical session.
+                // Mark the physical wheel disconnected before closing USB. The session
+                // sends one neutral report and ignores duplicate disconnects.
                 try
                 {
-                    wheelOutput?.SubmitNeutral();
+                    controllerSession?.SetPhysicalWheelConnected(false);
                 }
                 catch (Exception outputException)
                 {
                     Console.WriteLine();
-                    Console.WriteLine($"Could not submit the neutral wheel report: {outputException.Message}");
+                    Console.WriteLine($"Could not neutralize the virtual wheel: {outputException.Message}");
                 }
                 finally
                 {
