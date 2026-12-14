@@ -56,52 +56,67 @@ while (!cancellation.IsCancellationRequested)
                 var writer = wheel.OpenEndpointWriter(
                     WriteEndpointID.Ep01, EndpointType.Interrupt);
 
-                Console.WriteLine("Waiting for GIP announce...");
+                Console.WriteLine("Waiting for GIP announce or an existing input stream...");
 
-                var announce = new byte[64];
-                var announceResult = reader.Read(announce, 1500, out var announceLength);
+                var firstPacket = new byte[64];
+                var firstReadResult = reader.Read(firstPacket, 1500, out var firstPacketLength);
 
-                if (announceResult != Error.Success ||
-                    !GipProtocol.IsAnnounce(announce.AsSpan(0, Math.Clamp(announceLength, 0, announce.Length))))
+                if (firstReadResult != Error.Success)
                 {
-                    Console.WriteLine($"USB read result: {announceResult}; bytes received: {announceLength}.");
-                    if (announceLength > 0)
-                    {
-                        var receivedLength = Math.Clamp(announceLength, 0, announce.Length);
-                        Console.WriteLine($"USB data: {Convert.ToHexString(announce.AsSpan(0, receivedLength))}");
-                    }
-
-                    Console.WriteLine("No valid GIP announce received. Reconnecting in a moment...");
+                    Console.WriteLine($"Initial USB read failed: {firstReadResult}; bytes received: {firstPacketLength}.");
                     await Task.Delay(1500, cancellation.Token);
                     continue;
                 }
 
-                var deviceId = (byte)(announce[1] & 0x0F);
-                Console.WriteLine($"GIP announce received (device ID {deviceId}). Sending startup handshake...");
+                var firstPacketSpan = firstPacket.AsSpan(0, Math.Clamp(firstPacketLength, 0, firstPacket.Length));
+                WheelReport? firstReport = null;
 
-                var handshakeSucceeded = true;
-                foreach (var packet in GipProtocol.CreateStartupHandshake(deviceId))
+                if (GipProtocol.IsAnnounce(firstPacketSpan))
                 {
-                    var writeResult = writer.Write(packet, 500, out var written);
-                    if (writeResult != Error.Success || written != packet.Length)
+                    var deviceId = (byte)(firstPacket[1] & 0x0F);
+                    Console.WriteLine($"GIP announce received (device ID {deviceId}). Sending startup handshake...");
+
+                    var handshakeSucceeded = true;
+                    foreach (var packet in GipProtocol.CreateStartupHandshake(deviceId))
                     {
-                        Console.WriteLine($"GIP handshake write failed: {writeResult}.");
-                        handshakeSucceeded = false;
-                        break;
+                        var writeResult = writer.Write(packet, 500, out var written);
+                        if (writeResult != Error.Success || written != packet.Length)
+                        {
+                            Console.WriteLine($"GIP handshake write failed: {writeResult}; bytes written: {written}.");
+                            handshakeSucceeded = false;
+                            break;
+                        }
                     }
-                }
 
-                if (!handshakeSucceeded)
+                    if (!handshakeSucceeded)
+                    {
+                        await Task.Delay(1500, cancellation.Token);
+                        continue;
+                    }
+
+                    Console.WriteLine("Handshake sent. Waiting for input frames...");
+                }
+                else if (WheelReport.TryParse(firstPacketSpan, out firstReport))
                 {
+                    Console.WriteLine("Wheel is already streaming GIP input. Skipping the startup handshake.");
+                }
+                else
+                {
+                    Console.WriteLine($"Unexpected GIP packet ({firstPacketLength} bytes): {Convert.ToHexString(firstPacketSpan)}");
+                    Console.WriteLine("Reconnecting in a moment...");
                     await Task.Delay(1500, cancellation.Token);
                     continue;
                 }
 
-                Console.WriteLine("Handshake sent. Move the wheel and pedals.");
-                Console.WriteLine("Waiting for input frames...");
-
+                Console.WriteLine("Move the wheel and pedals.");
                 var buffer = new byte[64];
-                var lastPaint = DateTime.UtcNow;
+                var lastPaint = DateTime.MinValue;
+
+                if (firstReport is not null)
+                {
+                    Render(firstReport);
+                    lastPaint = DateTime.UtcNow;
+                }
 
                 while (!cancellation.IsCancellationRequested)
                 {
@@ -115,7 +130,7 @@ while (!cancellation.IsCancellationRequested)
                     }
 
                     if (readResult != Error.Success ||
-                        !WheelReport.TryParse(buffer.AsSpan(0, Math.Max(0, bytesRead)), out var report))
+                        !WheelReport.TryParse(buffer.AsSpan(0, Math.Clamp(bytesRead, 0, buffer.Length)), out var report))
                     {
                         continue;
                     }
