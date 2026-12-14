@@ -88,13 +88,14 @@ Console.WriteLine(profileMatches
     : "FAIL: descriptor did not match the expected wheel layout.");
 
 var encoderChecksPassed = RunEncoderChecks();
+var outputBoundaryPassed = RunOutputBoundaryCheck();
 
 Console.WriteLine();
-Console.WriteLine(profileMatches && encoderChecksPassed
-    ? "PASS: descriptor and report encoder checks passed."
-    : "FAIL: one or more descriptor or report encoder checks failed.");
+Console.WriteLine(profileMatches && encoderChecksPassed && outputBoundaryPassed
+    ? "PASS: descriptor, report encoder, and output-boundary checks passed."
+    : "FAIL: one or more descriptor, encoder, or output-boundary checks failed.");
 
-return profileMatches && encoderChecksPassed ? 0 : 1;
+return profileMatches && encoderChecksPassed && outputBoundaryPassed ? 0 : 1;
 
 static bool RunEncoderChecks()
 {
@@ -156,4 +157,30 @@ static bool RunEncoderChecks()
 
     Console.WriteLine($"Encoder checks passed: {passed}/{checks.Length}");
     return passed == checks.Length;
+}
+
+
+static bool RunOutputBoundaryCheck()
+{
+    byte[]? submitted = null;
+    var output = new HidMaestroWheelOutput(report => submitted = report.ToArray());
+    var input = new WheelReport(0x0000, 1023, 512, 0xFC, 0x30);
+    var expected = HidWheelReportEncoder.Encode(input);
+
+    output.Submit(input);
+
+    var success = submitted is not null && submitted.SequenceEqual(expected) &&
+                  submitted.Length == HidWheelReportEncoder.ReportLength;
+
+    Console.WriteLine();
+    Console.WriteLine("Output-boundary check:");
+    Console.WriteLine($"  {(success ? "PASS" : "FAIL")}: adapter submits the complete encoded eight-byte report");
+
+    if (!success)
+    {
+        Console.WriteLine($"    Expected: {Convert.ToHexString(expected)}");
+        Console.WriteLine($"    Actual:   {(submitted is null ? "<no report>" : Convert.ToHexString(submitted))}");
+    }
+
+    return success;
 }
