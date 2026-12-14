@@ -130,7 +130,7 @@ static bool RunEncoderChecks()
     foreach (var check in checks)
     {
         var actual = Convert.ToHexString(HidWheelReportEncoder.Encode(check.Input));
-        var success = actual == check.Expected;
+        var success = string.Equals(actual, check.Expected, StringComparison.OrdinalIgnoreCase);
 
         Console.WriteLine($"  {(success ? "PASS" : "FAIL")}: {check.Name}");
 
