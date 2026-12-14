@@ -14,6 +14,9 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      - name: Fetch HIDMaestro SDK assembly
+        shell: pwsh
+        run: ./tools/HidMaestroDescriptorProbe/Fetch-HIDMaestro.ps1
       - name: Restore
         run: dotnet restore src/ProjectSpider/ProjectSpider.csproj
       - name: Build
