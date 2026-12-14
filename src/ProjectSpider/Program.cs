@@ -51,9 +51,9 @@ while (!cancellation.IsCancellationRequested)
                 var interfaceNumber = wheel.Configs[0].Interfaces[0].Number;
                 wheel.ClaimInterface(interfaceNumber);
 
-                using var reader = wheel.OpenEndpointReader(
+                var reader = wheel.OpenEndpointReader(
                     ReadEndpointID.Ep01, 64, EndpointType.Interrupt);
-                using var writer = wheel.OpenEndpointWriter(
+                var writer = wheel.OpenEndpointWriter(
                     WriteEndpointID.Ep01, EndpointType.Interrupt);
 
                 Console.WriteLine("Waiting for GIP announce...");
