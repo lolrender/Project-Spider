@@ -27,29 +27,34 @@ The prototype does not install or change drivers. Close other applications that 
 
 ## Virtual output research: HIDMaestro
 
-HIDMaestro is the leading candidate for the first virtual-device backend, pending a controlled proof of concept.
+HIDMaestro is the leading candidate for a virtual HID backend, pending a controlled proof of concept.
 
-Reasons it fits the target:
+The current upstream release identified during research is v2.4.2. Relevant SDK capabilities:
 
-- Its SDK supports custom HID descriptors and custom device profiles.
-- Its axis model includes the HID Simulation Controls usages `Steering`, `Accelerator`, and `Brake`, which map directly to the physical controls Spider reads.
-- Its documentation states that DirectInput sees its virtual devices and that it supports custom racing-wheel profiles.
-- The SDK accepts normalized per-axis values and button state, allowing Spider's calibration layer to remain independent of the output backend.
+- `HidDescriptorBuilder.Joystick()` starts a joystick HID application collection.
+- `AddAxis(HMAxis.Steering, bits: 16, logicalMin: -32768, logicalMax: 32767)` can declare a centered steering axis.
+- `AddAxis(HMAxis.Accelerator, bits: 16, logicalMin: 0, logicalMax: 65535)` and the equivalent `Brake` axis can declare independent pedal axes.
+- `AddButtons(...)` declares physical buttons.
+- `HMProfileBuilder.FromDescriptorBuilder(...)` derives the report descriptor and input report size together.
+- `HMGamepadState.Axes` and `HMController.SubmitState` provide the runtime input path.
+- HIDMaestro documents DirectInput visibility and custom racing-wheel profiles. This still needs to be independently verified with Spider's exact descriptor and Assetto Corsa.
+
+The steering, accelerator, and brake usages are HID Simulation Controls usages, not the generic gamepad stick/trigger usages. That is closer to the identity we want Windows to see.
 
 Important constraints:
 
-- The current HIDMaestro repository targets .NET 10; Spider currently targets .NET 8. Integration therefore requires a deliberate framework upgrade or a verified compatible SDK release.
-- Its x64 backend uses a UMDF2 driver. First installation requires administrator permission and creates/trusts a local self-signed driver certificate.
-- The project also documents a USB/IP backend, but that is not the default x64 path for an ordinary custom wheel profile.
-- HIDMaestro's claims and sample code are not proof that our exact descriptor will be enumerated by Assetto Corsa as desired. We must test Windows enumeration and DirectInput axis visibility before treating the backend as validated.
-- HIDMaestro is MIT-licensed; preserve its license and notices if we redistribute its code or binaries.
+- Current HIDMaestro requires .NET 10 for a normal framework-dependent app. Spider currently targets .NET 8, so integration needs a deliberate framework upgrade or a separate .NET 10 helper process.
+- Its normal x64 backend uses a UMDF2 driver package. First installation requires administrator permission and creates/trusts a local self-signed signing certificate. This is a machine-level change.
+- HIDMaestro also carries a USB/IP backend, but that is not the default x64 path for an ordinary custom wheel profile.
+- A descriptor/profile can be constructed and validated without calling `InstallDriver()` or `CreateController()`. That is the first experiment; it must not install anything or alter device configuration.
+- HIDMaestro is MIT-licensed. Preserve its license and third-party notices if we redistribute its code or binaries.
 
 ### Planned proof of concept
 
-1. Build a standalone, non-installing descriptor/profile experiment using HIDMaestro's SDK and inspect the declared wheel axes.
-2. Verify that the intended descriptor can express separate steering, accelerator, and brake axes plus the Ferrari wheel's buttons.
-3. Review the driver installation behavior and exact release requirements before any machine-level action.
-4. Only after explicit approval, install the backend on the test PC and verify it appears in Windows' game-controller tools and DirectInput.
+1. Create a separate descriptor-only probe using the current SDK. It must build the custom wheel profile and report its declared axes, buttons, and input report size without installing a driver or creating a virtual device.
+2. Confirm the profile contains separate Steering, Accelerator, and Brake axes plus the physical button count.
+3. Review framework/runtime requirements and the exact driver installation effects.
+4. Only after explicit approval, install the backend on the test PC and verify Windows enumeration and DirectInput axis visibility.
 5. Connect Spider's calibrated input snapshot to the virtual device and test in a game.
 
 No driver installation, certificate changes, device replacement, or WheelBridge changes are authorized by this research step.
