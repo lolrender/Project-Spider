@@ -20,11 +20,13 @@ public sealed class HidMaestroControllerSession : IDisposable
     /// </param>
     public HidMaestroControllerSession(
         HidMaestroWheelOutput output,
-        IDisposable controllerOwner)
+        IDisposable controllerOwner,
+        bool physicalWheelConnected = true)
     {
         _output = output ?? throw new ArgumentNullException(nameof(output));
         _controllerOwner = controllerOwner ??
             throw new ArgumentNullException(nameof(controllerOwner));
+        _physicalWheelConnected = physicalWheelConnected;
     }
 
     /// <summary>Forward one physical report while the wheel is connected.</summary>
