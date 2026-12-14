@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PlatformTarget>x64</PlatformTarget>
@@ -10,6 +10,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Reference Include="HIDMaestro.Core">
+      <HintPath>../../tools/HidMaestroDescriptorProbe/vendor/HIDMaestro.Core.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
     <PackageReference Include="LibUsbDotNet" Version="3.0.224" />
     <PackageReference Include="UsbDotNet.LibUsbNative" Version="1.4.2" />
   </ItemGroup>
