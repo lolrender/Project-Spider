@@ -6,6 +6,11 @@ using ProjectSpider;
 const int VendorId = 0x044F;
 const int ProductId = 0xB671;
 
+// Intentionally remains null until a separately approved HIDMaestro
+// controller-creation path is implemented. The USB input loop can forward
+// reports through this adapter without owning or creating the virtual device.
+HidMaestroWheelOutput? wheelOutput = null;
+
 using var cancellation = new CancellationTokenSource();
 Console.CancelKeyPress += (_, eventArgs) =>
 {
@@ -115,6 +120,7 @@ while (!cancellation.IsCancellationRequested)
 
                 if (firstReport is not null)
                 {
+                    wheelOutput?.Submit(firstReport);
                     Render(firstReport);
                     lastPaint = DateTime.UtcNow;
                 }
@@ -135,6 +141,10 @@ while (!cancellation.IsCancellationRequested)
                     {
                         continue;
                     }
+
+                    // Forward every valid input frame to the output adapter.
+                    // Diagnostic rendering is throttled separately below.
+                    wheelOutput?.Submit(report!);
 
                     if (DateTime.UtcNow - lastPaint < TimeSpan.FromMilliseconds(80))
                         continue;
