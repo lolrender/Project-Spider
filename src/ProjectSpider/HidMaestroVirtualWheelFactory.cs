@@ -96,26 +96,21 @@ public static class HidMaestroVirtualWheelFactory
     {
         var descriptor = new HidDescriptorBuilder()
             .Joystick()
-            // Use X for centered steering and Simulation Controls Accelerator
-            // and Brake usages for the two independent unidirectional pedals.
-            // DirectInput maps Slider and Dial to its two slider positions,
-            // rather than treating them as centered Z/Rz rotation axes.
+            // X is centered steering. Use Generic Desktop Z and Rz for
+            // separate unidirectional accelerator and brake axes; Windows
+            // DirectInput exposes these as independent joystick axes.
             .AddAxis(
                 HMAxis.X,
                 bits: 16,
                 logicalMin: -32768,
                 logicalMax: 32767)
-            // These are unidirectional pedal axes. With a non-negative Logical
-            // Minimum, the two-byte Logical Maximum 0xFFFF represents 65535.
-            // Use the full unsigned 16-bit range so Windows receives the
-            // complete 0..100% pedal travel instead of half the range.
             .AddAxis(
-                HMAxis.Accelerator,
+                HMAxis.Z,
                 bits: 16,
                 logicalMin: 0,
                 logicalMax: ushort.MaxValue)
             .AddAxis(
-                HMAxis.Brake,
+                HMAxis.Rz,
                 bits: 16,
                 logicalMin: 0,
                 logicalMax: ushort.MaxValue)
