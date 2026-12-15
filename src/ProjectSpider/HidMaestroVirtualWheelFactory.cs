@@ -105,16 +105,21 @@ public static class HidMaestroVirtualWheelFactory
                 bits: 16,
                 logicalMin: -32768,
                 logicalMax: 32767)
+            // HID Logical Maximum is a signed integer. A 16-bit value of
+            // 0xFFFF is decoded as -1, not 65535, which gives Windows an
+            // invalid 0..-1 range and causes the pedal axes to wrap at 50%.
+            // Keep the 16-bit fields but use the largest positive signed
+            // logical value so the descriptor declares a valid 0..32767 range.
             .AddAxis(
                 HMAxis.Slider,
                 bits: 16,
                 logicalMin: 0,
-                logicalMax: 65535)
+                logicalMax: short.MaxValue)
             .AddAxis(
                 HMAxis.Dial,
                 bits: 16,
                 logicalMin: 0,
-                logicalMax: 65535)
+                logicalMax: short.MaxValue)
             .AddButtons(8)
             .AddHat(8);
 
