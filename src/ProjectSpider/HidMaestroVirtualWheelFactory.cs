@@ -118,7 +118,7 @@ public static class HidMaestroVirtualWheelFactory
                 HMAxis.Brake,
                 bits: 16,
                 logicalMin: 0,
-                logicalMax: short.MaxValue)
+                logicalMax: ushort.MaxValue)
             .AddButtons(8)
             .AddHat(8);
 
