@@ -14,13 +14,13 @@ var descriptor = new HidDescriptorBuilder()
     .AddAxis(
         HMAxis.Z,
         bits: 16,
-        logicalMin: 0,
-        logicalMax: ushort.MaxValue)
+        logicalMin: -32768,
+        logicalMax: 32767)
     .AddAxis(
         HMAxis.Rz,
         bits: 16,
-        logicalMin: 0,
-        logicalMax: ushort.MaxValue)
+        logicalMin: -32768,
+        logicalMax: 32767)
     .AddButtons(8)
     .AddHat(8);
 
@@ -77,8 +77,8 @@ var axesMatch = expectedAxes.All(actualAxes.Contains) &&
                 actualAxes.Count == expectedAxes.Length;
 var descriptorHex = profile.DescriptorHex.ToLowerInvariant();
 var validPedalRanges =
-    descriptorHex.Contains("05010932150026ffff950175108102") &&
-    descriptorHex.Contains("05010935150026ffff950175108102");
+    descriptorHex.Contains("0501093216008026ff7f950175108102") &&
+    descriptorHex.Contains("0501093516008026ff7f950175108102");
 var profileMatches =
     profile.Type == "wheel" &&
     axesMatch &&
@@ -110,32 +110,32 @@ static bool RunEncoderChecks()
         (
             "Centered wheel and released pedals",
             new WheelReport(0x8000, 0, 0, 0, 0),
-            "0000000000000008"
+            "0000800000000008"
         ),
         (
             "Full steering and pedal ranges",
             new WheelReport(0x0000, 1023, 1023, 0, 0),
-            "0080ffffffff0008"
+            "0080ff7fff7f0008"
         ),
         (
             "All eight physical buttons",
             new WheelReport(0x8000, 0, 0, 0xFC, 0x30),
-            "000000000000ff08"
+            "000080000000ff08"
         ),
         (
             "Diagonal D-pad maps to hat direction",
             new WheelReport(0x8000, 0, 0, 0, 0x09),
-            "0000000000000001"
+            "0000800000000001"
         ),
         (
             "Opposing D-pad directions map to neutral",
             new WheelReport(0x8000, 0, 0, 0, 0x03),
-            "0000000000000008"
+            "0000800000000008"
         ),
         (
             "Out-of-range pedal values are clamped",
             new WheelReport(0xFFFF, ushort.MaxValue, ushort.MaxValue, 0, 0),
-            "ff7fffffffff0008"
+            "ff7fff7fff7f0008"
         )
     };
 
