@@ -96,8 +96,8 @@ public static class HidMaestroVirtualWheelFactory
     {
         var descriptor = new HidDescriptorBuilder()
             .Joystick()
-            // Use X for centered steering and the Generic Desktop Slider
-            // and Dial usages for the two independent unidirectional pedals.
+            // Use X for centered steering and Simulation Controls Accelerator
+            // and Brake usages for the two independent unidirectional pedals.
             // DirectInput maps Slider and Dial to its two slider positions,
             // rather than treating them as centered Z/Rz rotation axes.
             .AddAxis(
@@ -105,18 +105,17 @@ public static class HidMaestroVirtualWheelFactory
                 bits: 16,
                 logicalMin: -32768,
                 logicalMax: 32767)
-            // HID Logical Maximum is a signed integer. A 16-bit value of
-            // 0xFFFF is decoded as -1, not 65535, which gives Windows an
-            // invalid 0..-1 range and causes the pedal axes to wrap at 50%.
-            // Keep the 16-bit fields but use the largest positive signed
-            // logical value so the descriptor declares a valid 0..32767 range.
+            // These are unidirectional pedal axes. With a non-negative Logical
+            // Minimum, the two-byte Logical Maximum 0xFFFF represents 65535.
+            // Use the full unsigned 16-bit range so Windows receives the
+            // complete 0..100% pedal travel instead of half the range.
             .AddAxis(
-                HMAxis.Slider,
+                HMAxis.Accelerator,
                 bits: 16,
                 logicalMin: 0,
-                logicalMax: short.MaxValue)
+                logicalMax: ushort.MaxValue)
             .AddAxis(
-                HMAxis.Dial,
+                HMAxis.Brake,
                 bits: 16,
                 logicalMin: 0,
                 logicalMax: short.MaxValue)
