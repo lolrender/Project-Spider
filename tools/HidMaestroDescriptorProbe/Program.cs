@@ -110,7 +110,7 @@ static bool RunEncoderChecks()
         (
             "Centered wheel and released pedals",
             new WheelReport(0x8000, 0, 0, 0, 0),
-            "0000800000000008"
+            "0000008000800008"
         ),
         (
             "Full steering and pedal ranges",
@@ -120,17 +120,17 @@ static bool RunEncoderChecks()
         (
             "All eight physical buttons",
             new WheelReport(0x8000, 0, 0, 0xFC, 0x30),
-            "000080000000ff08"
+            "000000800080ff08"
         ),
         (
             "Diagonal D-pad maps to hat direction",
             new WheelReport(0x8000, 0, 0, 0, 0x09),
-            "0000800000000001"
+            "0000008000800001"
         ),
         (
             "Opposing D-pad directions map to neutral",
             new WheelReport(0x8000, 0, 0, 0, 0x03),
-            "0000800000000008"
+            "0000008000800008"
         ),
         (
             "Out-of-range pedal values are clamped",
