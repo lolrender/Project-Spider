@@ -49,7 +49,9 @@ public static class HidWheelReportEncoder
         var steering = (short)((int)report.SteeringRaw - WheelReport.SteeringCenter);
 
         // The physical pedals report 0..1023. Scale to the descriptor's
-        // unsigned 16-bit logical range, rounding to the nearest integer.
+        // valid positive signed 16-bit logical range (0..32767), rounding
+        // to the nearest integer. HID Logical Maximum is signed; 0xFFFF
+        // in a 16-bit item means -1, not 65535.
         var throttle = ScalePedal(report.ThrottleRaw);
         var brake = ScalePedal(report.BrakeRaw);
 
@@ -64,7 +66,7 @@ public static class HidWheelReportEncoder
     private static ushort ScalePedal(ushort raw)
     {
         var clamped = Math.Min((uint)raw, (uint)WheelReport.PedalMaximum);
-        var scaled = (clamped * ushort.MaxValue + WheelReport.PedalMaximum / 2u) /
+        var scaled = (clamped * (uint)short.MaxValue + WheelReport.PedalMaximum / 2u) /
                      WheelReport.PedalMaximum;
 
         return (ushort)scaled;
