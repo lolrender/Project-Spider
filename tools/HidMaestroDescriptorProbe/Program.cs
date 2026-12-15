@@ -15,12 +15,12 @@ var descriptor = new HidDescriptorBuilder()
         HMAxis.Slider,
         bits: 16,
         logicalMin: 0,
-        logicalMax: 65535)
+        logicalMax: short.MaxValue)
     .AddAxis(
         HMAxis.Dial,
         bits: 16,
         logicalMin: 0,
-        logicalMax: 65535)
+        logicalMax: short.MaxValue)
     .AddButtons(8)
     .AddHat(8);
 
@@ -75,9 +75,15 @@ Console.WriteLine($"Descriptor: {profile.DescriptorHex}");
 
 var axesMatch = expectedAxes.All(actualAxes.Contains) &&
                 actualAxes.Count == expectedAxes.Length;
+var descriptorHex = profile.DescriptorHex.ToLowerInvariant();
+var validPedalRanges =
+    descriptorHex.Contains("05010936150026ff7f950175108102") &&
+    descriptorHex.Contains("05010937150026ff7f950175108102") &&
+    !descriptorHex.Contains("150026ffff");
 var profileMatches =
     profile.Type == "wheel" &&
     axesMatch &&
+    validPedalRanges &&
     profile.ButtonCount == 8 &&
     profile.HasHat &&
     profile.InputReportSize == HidWheelReportEncoder.ReportLength;
@@ -110,7 +116,7 @@ static bool RunEncoderChecks()
         (
             "Full steering and pedal ranges",
             new WheelReport(0x0000, 1023, 1023, 0, 0),
-            "0080ffffffff0008"
+            "0080ff7fff7f0008"
         ),
         (
             "All eight physical buttons",
@@ -130,7 +136,7 @@ static bool RunEncoderChecks()
         (
             "Out-of-range pedal values are clamped",
             new WheelReport(0xFFFF, ushort.MaxValue, ushort.MaxValue, 0, 0),
-            "ff7fffffffff0008"
+            "ff7fff7fff7f0008"
         )
     };
 
