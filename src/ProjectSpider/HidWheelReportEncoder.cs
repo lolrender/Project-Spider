@@ -48,28 +48,28 @@ public static class HidWheelReportEncoder
         // maps its full unsigned range exactly to signed 16-bit range.
         var steering = (short)((int)report.SteeringRaw - WheelReport.SteeringCenter);
 
-        // The physical pedals report 0..1023. Scale to the descriptor's
-        // full unsigned 16-bit logical range (0..65535), rounding
-        // to the nearest integer. The pedal descriptor has a non-negative
-        // Logical Minimum, so its two-byte Logical Maximum is unsigned.
+        // HIDMaestro/Windows consumes these joystick axes as signed 16-bit
+        // values. Map released pedals to Logical Minimum (-32768) and full
+        // press to Logical Maximum (32767), rather than sending unsigned
+        // values that wrap at the signed midpoint.
         var throttle = ScalePedal(report.ThrottleRaw);
         var brake = ScalePedal(report.BrakeRaw);
 
         BinaryPrimitives.WriteInt16LittleEndian(destination.Slice(0, 2), steering);
-        BinaryPrimitives.WriteUInt16LittleEndian(destination.Slice(2, 2), throttle);
-        BinaryPrimitives.WriteUInt16LittleEndian(destination.Slice(4, 2), brake);
+        BinaryPrimitives.WriteInt16LittleEndian(destination.Slice(2, 2), throttle);
+        BinaryPrimitives.WriteInt16LittleEndian(destination.Slice(4, 2), brake);
 
         destination[6] = EncodeButtons(report);
         destination[7] = EncodeHat(report);
     }
 
-    private static ushort ScalePedal(ushort raw)
+    private static short ScalePedal(ushort raw)
     {
         var clamped = Math.Min((uint)raw, (uint)WheelReport.PedalMaximum);
-        var scaled = (clamped * (uint)ushort.MaxValue + WheelReport.PedalMaximum / 2u) /
-                     WheelReport.PedalMaximum;
+        var unsigned = (clamped * (uint)ushort.MaxValue + WheelReport.PedalMaximum / 2u) /
+                       WheelReport.PedalMaximum;
 
-        return (ushort)scaled;
+        return (short)((int)unsigned - 32768);
     }
 
     private static byte EncodeButtons(WheelReport report)
