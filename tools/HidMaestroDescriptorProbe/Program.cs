@@ -12,12 +12,12 @@ var descriptor = new HidDescriptorBuilder()
         logicalMin: -32768,
         logicalMax: 32767)
     .AddAxis(
-        HMAxis.Accelerator,
+        HMAxis.Z,
         bits: 16,
         logicalMin: 0,
         logicalMax: ushort.MaxValue)
     .AddAxis(
-        HMAxis.Brake,
+        HMAxis.Rz,
         bits: 16,
         logicalMin: 0,
         logicalMax: ushort.MaxValue)
@@ -39,8 +39,8 @@ var profile = new HMProfileBuilder()
 var expectedAxes = new[]
 {
     HMAxis.X,
-    HMAxis.Accelerator,
-    HMAxis.Brake
+    HMAxis.Z,
+    HMAxis.Rz
 };
 
 var actualAxes = profile.AvailableAxes;
@@ -77,8 +77,8 @@ var axesMatch = expectedAxes.All(actualAxes.Contains) &&
                 actualAxes.Count == expectedAxes.Length;
 var descriptorHex = profile.DescriptorHex.ToLowerInvariant();
 var validPedalRanges =
-    descriptorHex.Contains("050209c4150026ffff950175108102") &&
-    descriptorHex.Contains("050209c5150026ffff950175108102");
+    descriptorHex.Contains("05010932150026ffff950175108102") &&
+    descriptorHex.Contains("05010935150026ffff950175108102");
 var profileMatches =
     profile.Type == "wheel" &&
     axesMatch &&
