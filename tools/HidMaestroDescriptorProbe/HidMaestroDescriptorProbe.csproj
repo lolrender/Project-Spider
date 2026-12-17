@@ -17,5 +17,6 @@
     <Compile Include="../../src/ProjectSpider/HidWheelReportEncoder.cs" Link="HidWheelReportEncoder.cs" />
     <Compile Include="../../src/ProjectSpider/HidMaestroWheelOutput.cs" Link="HidMaestroWheelOutput.cs" />
     <Compile Include="../../src/ProjectSpider/HidMaestroControllerSession.cs" Link="HidMaestroControllerSession.cs" />
+    <Compile Include="../../src/ProjectSpider/HidMaestroWheelDescriptor.cs" Link="HidMaestroWheelDescriptor.cs" />
   </ItemGroup>
 </Project>
