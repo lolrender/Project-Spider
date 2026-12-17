@@ -57,7 +57,7 @@ Console.WriteLine($"Descriptor: {profile.DescriptorHex}");
 
 var axesMatch = expectedAxes.All(actualAxes.Contains) &&
                 actualAxes.Count == expectedAxes.Length;
-var descriptorHex = profile.DescriptorHex.ToLowerInvariant();
+var descriptorHex = profile.DescriptorHex?.ToLowerInvariant() ?? string.Empty;
 var validPedalRanges =
     descriptorHex.Contains("0501093216008026ff7f950175108102") &&
     descriptorHex.Contains("05010935150026ffff950175108102");
