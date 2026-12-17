@@ -18,59 +18,81 @@ public static class HidMaestroVirtualWheelFactory
     private const ushort DevelopmentVendorId = 0xFFFF;
     private const ushort DevelopmentProductId = 0x0001;
 
+    /// <summary>Console-host entry point retained for the original diagnostic app.</summary>
     public static HidMaestroControllerSession? CreateAfterConsent(WheelCalibration? calibration = null)
     {
+        return CreateAfterConsent(
+            message =>
+            {
+                Console.WriteLine();
+                Console.WriteLine(message);
+                Console.Write($"Type exactly: {Confirmation}{Environment.NewLine}> ");
+                return string.Equals(Console.ReadLine(), Confirmation, StringComparison.Ordinal);
+            },
+            Console.WriteLine,
+            calibration);
+    }
+
+    /// <summary>
+    /// Desktop-host entry point. The confirmation callback is invoked before
+    /// HMContext construction, backend access, driver installation, or device creation.
+    /// </summary>
+    public static HidMaestroControllerSession? CreateAfterConsent(
+        Func<string, bool> confirm,
+        Action<string>? statusChanged = null,
+        WheelCalibration? calibration = null)
+    {
+        ArgumentNullException.ThrowIfNull(confirm);
+
         if (!IsAdministrator())
         {
             throw new InvalidOperationException(
                 "Virtual-wheel creation requires an elevated process. " +
-                "No HIDMaestro context, driver API, or virtual device was created. " +
-                "If you choose to proceed, reopen PowerShell as Administrator and run this command again.");
+                "Close Project Spider, reopen it as Administrator, and try again. " +
+                "No HIDMaestro context, driver API, or virtual device was created.");
         }
 
         var profile = BuildProfile();
         var backend = HMContext.MachineBackend;
+        var confirmationMessage =
+            $"Project Spider is about to create its development virtual wheel.\n\n" +
+            $"Backend: {backend}\n" +
+            $"Development identity: {DevelopmentVendorId:X4}:{DevelopmentProductId:X4}\n" +
+            "This is separate from the physical wheel identity 044F:B671.\n\n" +
+            "If the required backend driver is missing, setup will install it machine-wide. " +
+            "UMDF2 installation can add the HIDMaestro signing certificate to Windows trusted " +
+            "certificate stores and register its driver. USB/IP setup can install a USB/IP host " +
+            "controller and briefly re-enumerate USB devices. Driver setup may briefly interrupt " +
+            "USB devices. Administrator permission is required.\n\n" +
+            "Continue only if you understand and approve these system-level changes.";
 
-        Console.WriteLine();
-        Console.WriteLine("VIRTUAL WHEEL SETUP");
-        Console.WriteLine($"Backend: {backend}");
-        Console.WriteLine($"Development identity: {DevelopmentVendorId:X4}:{DevelopmentProductId:X4}");
-        Console.WriteLine("This is separate from the physical wheel identity 044F:B671.");
-        Console.WriteLine();
-        Console.WriteLine("If the required backend driver is missing, setup will install it machine-wide.");
-        Console.WriteLine("UMDF2 installation can add the HIDMaestro signing certificate to Windows");
-        Console.WriteLine("trusted certificate stores and register its driver. USB/IP setup can install");
-        Console.WriteLine("a USB/IP host controller and briefly re-enumerate USB devices.");
-        Console.WriteLine("This does not edit WheelBridge files or settings, but driver setup may");
-        Console.WriteLine("briefly interrupt USB devices. Administrator permission is required.");
-        Console.WriteLine();
-        Console.Write($"Type exactly: {Confirmation}{Environment.NewLine}> ");
-
-        if (!string.Equals(Console.ReadLine(), Confirmation, StringComparison.Ordinal))
+        if (!confirm(confirmationMessage))
         {
-            Console.WriteLine("Cancelled. Continuing in input-diagnostic-only mode.");
+            statusChanged?.Invoke("Virtual-wheel setup cancelled. No HIDMaestro context or device was created.");
             return null;
         }
 
         // HMContext starts SDK prewarm work in its constructor. Keep that
-        // behind the explicit confirmation above, not on normal app startup.
+        // behind explicit confirmation, not on normal app startup.
+        statusChanged?.Invoke("Initializing HIDMaestro...");
         var context = new HMContext();
         try
         {
             var resolvedBackend = context.ResolveBackend(profile);
-            Console.WriteLine($"Resolved backend: {resolvedBackend}");
+            statusChanged?.Invoke($"Resolved backend: {resolvedBackend}");
 
             if (!context.IsDriverInstalled)
             {
-                Console.WriteLine("Required backend driver is not installed. Installing after confirmation...");
+                statusChanged?.Invoke("Required backend driver is missing. Installing...");
                 context.InstallDriver();
-                Console.WriteLine("Driver installation completed.");
+                statusChanged?.Invoke("Driver installation completed.");
             }
             else
             {
-                Console.WriteLine("Required backend driver is already installed.");
+                statusChanged?.Invoke("Required backend driver is already installed.");
             }
 
+            statusChanged?.Invoke("Creating virtual wheel...");
             var controller = context.CreateController(
                 profile,
                 "project-spider-ferrari-458-development",
@@ -79,7 +101,7 @@ public static class HidMaestroVirtualWheelFactory
             var output = new HidMaestroWheelOutput(controller, calibration);
             output.SubmitNeutral();
 
-            Console.WriteLine("Virtual wheel created. Waiting for physical wheel input.");
+            statusChanged?.Invoke("Virtual wheel created. Waiting for physical wheel input.");
             return new HidMaestroControllerSession(
                 output,
                 context,
