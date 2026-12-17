@@ -94,29 +94,6 @@ public static class HidMaestroVirtualWheelFactory
 
     private static HMProfile BuildProfile()
     {
-        var descriptor = new HidDescriptorBuilder()
-            .Joystick()
-            // X is centered steering. Use Generic Desktop Z and Rz for
-            // separate unidirectional accelerator and brake axes; Windows
-            // DirectInput exposes these as independent joystick axes.
-            .AddAxis(
-                HMAxis.X,
-                bits: 16,
-                logicalMin: -32768,
-                logicalMax: 32767)
-            .AddAxis(
-                HMAxis.Z,
-                bits: 16,
-                logicalMin: -32768,
-                logicalMax: 32767)
-            .AddAxis(
-                HMAxis.Rz,
-                bits: 16,
-                logicalMin: 0,
-                logicalMax: ushort.MaxValue)
-            .AddButtons(8)
-            .AddHat(8);
-
         return new HMProfileBuilder()
             .Id("project-spider-ferrari-458-development")
             .Name("Project Spider Ferrari 458 (Development)")
@@ -127,7 +104,7 @@ public static class HidMaestroVirtualWheelFactory
             .ManufacturerString("Project Spider")
             .Type("wheel")
             .Connection("usb")
-            .FromDescriptorBuilder(descriptor)
+            .FromDescriptorBuilder(HidMaestroWheelDescriptor.Create())
             .Build();
     }
 
