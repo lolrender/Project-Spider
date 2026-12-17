@@ -274,6 +274,9 @@
                                         Style="{StaticResource SecondaryButton}"
                                         HorizontalAlignment="Stretch" Margin="0,8,0,0"
                                         Click="ApplyCalibrationButton_Click" />
+                                <Button Content="RESTORE DEFAULTS" Style="{StaticResource SecondaryButton}"
+                                        HorizontalAlignment="Stretch" Margin="0,7,0,0"
+                                        Click="RestoreDefaultsButton_Click" />
                                 <TextBlock Text="Values apply after restarting the wheel."
                                            FontSize="11" Foreground="{StaticResource MutedBrush}"
                                            TextWrapping="Wrap" Margin="0,10,0,0" />
