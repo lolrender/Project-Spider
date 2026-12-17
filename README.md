@@ -56,7 +56,8 @@ The desktop app asks for confirmation before it initializes HIDMaestro or attemp
 
 - `src/ProjectSpider/GipProtocol.cs`: GIP commands and startup handshake.
 - `src/ProjectSpider/WheelReport.cs`: independent parsing of wheel input frames.
-- `src/ProjectSpider/Program.cs`: console host, diagnostic display, and opt-in gated output forwarding.\n- `src/ProjectSpider/Ferrari458UsbInputService.cs`: reusable USB discovery, GIP startup, reconnect loop, and physical input events; it has no console or virtual-output dependency.
+- `src/ProjectSpider/Program.cs`: console host, diagnostic display, and opt-in gated output forwarding.
+- `src/ProjectSpider/Ferrari458UsbInputService.cs`: reusable USB discovery, GIP startup, reconnect loop, and physical input events; it has no console or virtual-output dependency.
 - `src/ProjectSpider/HidMaestroVirtualWheelFactory.cs`: development HID profile, administrator check, explicit confirmation, backend preflight, conditional driver installation, and virtual-controller creation.
 - `src/ProjectSpider/HidMaestroWheelDescriptor.cs`: the single shared HID descriptor definition used by both runtime creation and the offline descriptor probe.
 - `src/ProjectSpider/HidWheelReportEncoder.cs`: converts physical input into the eight-byte HID wheel report.
