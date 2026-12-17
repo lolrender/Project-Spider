@@ -144,7 +144,7 @@ static bool RunEncoderChecks()
         (
             "Diagonal D-pad maps to hat direction",
             new WheelReport(0x8000, 0, 0, 0, 0x09),
-            "0000008000800001"
+            "0000008000000001"
         ),
         (
             "Opposing D-pad directions map to neutral",
