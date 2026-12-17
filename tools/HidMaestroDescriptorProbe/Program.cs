@@ -19,8 +19,8 @@ var descriptor = new HidDescriptorBuilder()
     .AddAxis(
         HMAxis.Rz,
         bits: 16,
-        logicalMin: -32768,
-        logicalMax: 32767)
+        logicalMin: 0,
+        logicalMax: ushort.MaxValue)
     .AddButtons(8)
     .AddHat(8);
 
@@ -78,7 +78,7 @@ var axesMatch = expectedAxes.All(actualAxes.Contains) &&
 var descriptorHex = profile.DescriptorHex.ToLowerInvariant();
 var validPedalRanges =
     descriptorHex.Contains("0501093216008026ff7f950175108102") &&
-    descriptorHex.Contains("0501093516008026ff7f950175108102");
+    descriptorHex.Contains("05010935150026ffff950175108102");
 var profileMatches =
     profile.Type == "wheel" &&
     axesMatch &&
