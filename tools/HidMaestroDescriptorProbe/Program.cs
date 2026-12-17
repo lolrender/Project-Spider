@@ -211,6 +211,13 @@ static bool RunCalibrationChecks()
     var deadzoneRescales = Convert.ToHexString(HidWheelReportEncoder.Encode(
         new WheelReport(34000, 500, 950, 0, 0), custom)) == "390e0000ff7f0008";
 
+    var customEndpointActual = Convert.ToHexString(HidWheelReportEncoder.Encode(
+        new WheelReport(50000, 100, 950, 0, 0), custom));
+    var deadzoneBoundaryActual = Convert.ToHexString(HidWheelReportEncoder.Encode(
+        new WheelReport(32000, 100, 50, 0, 0), custom));
+    var deadzoneRescalesActual = Convert.ToHexString(HidWheelReportEncoder.Encode(
+        new WheelReport(34000, 500, 950, 0, 0), custom));
+
     var invalidRangeRejected = false;
     try
     {
@@ -228,6 +235,13 @@ static bool RunCalibrationChecks()
     Console.WriteLine($"  {(deadzoneBoundary ? "PASS" : "FAIL")}: steering deadzone centers small input values");
     Console.WriteLine($"  {(deadzoneRescales ? "PASS" : "FAIL")}: steering input outside deadzone is rescaled smoothly");
     Console.WriteLine($"  {(invalidRangeRejected ? "PASS" : "FAIL")}: invalid calibration ranges are rejected");
+
+    if (!customEndpoints)
+        Console.WriteLine($"    Custom endpoints expected: ff7f0080ff7f0008; actual: {customEndpointActual}");
+    if (!deadzoneBoundary)
+        Console.WriteLine($"    Deadzone center expected: 0000008000800008; actual: {deadzoneBoundaryActual}");
+    if (!deadzoneRescales)
+        Console.WriteLine($"    Deadzone rescale expected: 390e0000ff7f0008; actual: {deadzoneRescalesActual}");
 
     return defaultMatchesLegacy && customEndpoints && deadzoneBoundary &&
            deadzoneRescales && invalidRangeRejected;
