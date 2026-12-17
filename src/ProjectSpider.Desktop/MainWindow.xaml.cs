@@ -28,20 +28,20 @@ public partial class MainWindow : Window
             }
             catch (Exception exception)
             {
-                Dispatcher.BeginInvoke(() => StatusText.Text =
-                    $"Virtual wheel connection update failed: {exception.Message}");
+                Dispatcher.BeginInvoke(new Action(() => StatusText.Text =
+                    $"Virtual wheel connection update failed: {exception.Message}"));
             }
 
-            Dispatcher.BeginInvoke(() =>
+            Dispatcher.BeginInvoke(new Action(() =>
             {
                 ConnectionText.Text = connected ? "Connected" : "Waiting for wheel";
                 ConnectionText.Foreground = connected
                     ? System.Windows.Media.Brushes.LightGreen
                     : System.Windows.Media.Brushes.Orange;
-            });
+            }));
         };
 
-        _input.ReportReceived += report => Dispatcher.BeginInvoke(() => UpdateInput(report));
+        _input.ReportReceived += report => Dispatcher.BeginInvoke(new Action(() => UpdateInput(report)));
         SetCalibrationControlsEnabled(true);
     }
 
