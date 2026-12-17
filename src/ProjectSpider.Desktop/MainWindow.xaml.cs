@@ -1,6 +1,9 @@
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
 using ProjectSpider;
 
 namespace ProjectSpider.Desktop;
@@ -50,6 +53,7 @@ public partial class MainWindow : Window
 
         _input.ReportReceived += report => Dispatcher.BeginInvoke(new Action(() => UpdateInput(report)));
         SetCalibrationControlsEnabled(true);
+        UpdateResponseSettings();
     }
 
     private async void StartButton_Click(object sender, RoutedEventArgs e)
@@ -139,7 +143,14 @@ public partial class MainWindow : Window
                 ParseUShort(ThrottleMinBox, "Throttle minimum"),
                 ParseUShort(ThrottleMaxBox, "Throttle maximum"),
                 ParseUShort(BrakeMinBox, "Brake minimum"),
-                ParseUShort(BrakeMaxBox, "Brake maximum"));
+                ParseUShort(BrakeMaxBox, "Brake maximum"),
+                steeringSensitivity: SteeringSensitivitySlider.Value,
+                steeringResponseCurve: SteeringCurveSlider.Value,
+                invertSteering: InvertSteeringCheckBox.IsChecked == true,
+                throttleDeadzone: ThrottleDeadzoneSlider.Value,
+                throttleCurve: ThrottleCurveSlider.Value,
+                brakeDeadzone: BrakeDeadzoneSlider.Value,
+                brakeCurve: BrakeCurveSlider.Value);
 
             _calibration = next;
             StatusText.Text = "Calibration values accepted. They will be used next time the virtual wheel starts.";
@@ -159,6 +170,53 @@ public partial class MainWindow : Window
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
+    }
+
+    private void ResponseSetting_ValueChanged(object sender, RoutedEventArgs e)
+    {
+        if (SteeringGraph is null)
+            return;
+        UpdateResponseSettings();
+    }
+
+    private void UpdateResponseSettings()
+    {
+        SteeringSensitivityValue.Text = $"{SteeringSensitivitySlider.Value:0.00}x";
+        SteeringDeadzoneValue.Text = $"{SteeringDeadzoneSlider.Value:P0}";
+        SteeringCurveValue.Text = $"{SteeringCurveSlider.Value:0.00}";
+        ThrottleDeadzoneValue.Text = $"{ThrottleDeadzoneSlider.Value:P0}";
+        ThrottleCurveValue.Text = $"{ThrottleCurveSlider.Value:0.00}";
+        BrakeDeadzoneValue.Text = $"{BrakeDeadzoneSlider.Value:P0}";
+        BrakeCurveValue.Text = $"{BrakeCurveSlider.Value:0.00}";
+        DrawResponseGraph(SteeringGraph, SteeringCurveSlider.Value, SteeringDeadzoneSlider.Value,
+            SteeringSensitivitySlider.Value, InvertSteeringCheckBox.IsChecked == true, true);
+        DrawResponseGraph(ThrottleGraph, ThrottleCurveSlider.Value, ThrottleDeadzoneSlider.Value, 1, false, false);
+        DrawResponseGraph(BrakeGraph, BrakeCurveSlider.Value, BrakeDeadzoneSlider.Value, 1, false, false);
+    }
+
+    private static void DrawResponseGraph(Canvas canvas, double curve, double deadzone,
+        double sensitivity, bool invert, bool steering)
+    {
+        canvas.Children.Clear();
+        var width = Math.Max(1, canvas.ActualWidth);
+        var height = Math.Max(1, canvas.ActualHeight);
+        var points = new PointCollection();
+        for (var i = 0; i <= 64; i++)
+        {
+            var x = i / 64.0;
+            var magnitude = x <= deadzone ? 0 : Math.Pow(
+                Math.Clamp((x - deadzone) / (1 - deadzone) * sensitivity, 0, 1), curve);
+            var y = steering && invert ? 0.5 + magnitude * 0.5 : 1 - magnitude;
+            if (steering && !invert)
+                y = 0.5 - magnitude * 0.5;
+            points.Add(new Point(x * width, y * height));
+        }
+        canvas.Children.Add(new Polyline
+        {
+            Points = points,
+            Stroke = Brushes.Gainsboro,
+            StrokeThickness = 2
+        });
     }
 
     private static ushort ParseUShort(System.Windows.Controls.TextBox box, string label)
