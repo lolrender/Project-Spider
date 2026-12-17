@@ -16,8 +16,8 @@ public delegate void HidRawReportSubmitter(ReadOnlySpan<byte> report);
 public sealed class HidMaestroWheelOutput
 {
     private readonly HidRawReportSubmitter _submitRawReport;
-    private readonly WheelCalibration _calibration;
-    private readonly WheelReport _neutralReport;
+    private WheelCalibration _calibration;
+    private WheelReport _neutralReport;
 
     public HidMaestroWheelOutput(
         HMController controller,
@@ -45,6 +45,19 @@ public sealed class HidMaestroWheelOutput
             _calibration.BrakeMinimum,
             0,
             0);
+
+    /// <summary>Replaces the active calibration used for subsequent reports.</summary>
+    public void UpdateCalibration(WheelCalibration calibration)
+    {
+        ArgumentNullException.ThrowIfNull(calibration);
+        _calibration = calibration;
+        _neutralReport = new WheelReport(
+            calibration.SteeringCenter,
+            calibration.ThrottleMinimum,
+            calibration.BrakeMinimum,
+            0,
+            0);
+    }
     }
 
     /// <summary>
