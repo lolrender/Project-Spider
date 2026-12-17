@@ -62,14 +62,14 @@ public static class HidWheelReportEncoder
             report.ThrottleRaw,
             calibration.ThrottleMinimum,
             calibration.ThrottleMaximum);
-        var brake = ScalePedal(
+        var brake = ScaleUnsignedPedal(
             report.BrakeRaw,
             calibration.BrakeMinimum,
             calibration.BrakeMaximum);
 
         BinaryPrimitives.WriteInt16LittleEndian(destination.Slice(0, 2), steering);
         BinaryPrimitives.WriteInt16LittleEndian(destination.Slice(2, 2), throttle);
-        BinaryPrimitives.WriteInt16LittleEndian(destination.Slice(4, 2), brake);
+        BinaryPrimitives.WriteUInt16LittleEndian(destination.Slice(4, 2), brake);
 
         destination[6] = EncodeButtons(report);
         destination[7] = EncodeHat(report);
@@ -109,12 +109,17 @@ public static class HidWheelReportEncoder
 
     private static short ScalePedal(ushort raw, ushort minimum, ushort maximum)
     {
+        var unsigned = ScaleUnsignedPedal(raw, minimum, maximum);
+        return (short)((int)unsigned - 32768);
+    }
+
+    private static ushort ScaleUnsignedPedal(ushort raw, ushort minimum, ushort maximum)
+    {
         var clamped = Math.Clamp((int)raw, (int)minimum, (int)maximum);
         var range = (uint)(maximum - minimum);
         var offset = (uint)(clamped - minimum);
-        var unsigned = (offset * (uint)ushort.MaxValue + range / 2u) / range;
 
-        return (short)((int)unsigned - 32768);
+        return (ushort)((offset * (uint)ushort.MaxValue + range / 2u) / range);
     }
 
     private static byte EncodeButtons(WheelReport report)
