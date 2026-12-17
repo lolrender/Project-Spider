@@ -110,6 +110,33 @@
                                    Margin="0,16,0,0" />
                     </StackPanel>
                 </Border>
+
+                <Border Background="{StaticResource PanelBrush}"
+                        BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1"
+                        CornerRadius="12" Padding="18" Margin="0,14,0,0">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="WHEEL BUTTONS" FontSize="12" FontWeight="Bold"
+                                       Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="LIVE" HorizontalAlignment="Right" FontSize="10"
+                                       FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
+                        </Grid>
+                        <UniformGrid Columns="4">
+                            <TextBlock x:Name="ButtonAIndicator" Text="A · released" Margin="4" Padding="8,6" Background="#202A36" />
+                            <TextBlock x:Name="ButtonBIndicator" Text="B · released" Margin="4" Padding="8,6" Background="#202A36" />
+                            <TextBlock x:Name="ButtonXIndicator" Text="X · released" Margin="4" Padding="8,6" Background="#202A36" />
+                            <TextBlock x:Name="ButtonYIndicator" Text="Y · released" Margin="4" Padding="8,6" Background="#202A36" />
+                            <TextBlock x:Name="ButtonStartIndicator" Text="Start · released" Margin="4" Padding="8,6" Background="#202A36" />
+                            <TextBlock x:Name="ButtonBackIndicator" Text="Back · released" Margin="4" Padding="8,6" Background="#202A36" />
+                            <TextBlock x:Name="ButtonUpIndicator" Text="D-pad ↑ · released" Margin="4" Padding="8,6" Background="#202A36" />
+                            <TextBlock x:Name="ButtonDownIndicator" Text="D-pad ↓ · released" Margin="4" Padding="8,6" Background="#202A36" />
+                            <TextBlock x:Name="ButtonLeftIndicator" Text="D-pad ← · released" Margin="4" Padding="8,6" Background="#202A36" />
+                            <TextBlock x:Name="ButtonRightIndicator" Text="D-pad → · released" Margin="4" Padding="8,6" Background="#202A36" />
+                            <TextBlock x:Name="ButtonLeftPaddleIndicator" Text="Left paddle · released" Margin="4" Padding="8,6" Background="#202A36" />
+                            <TextBlock x:Name="ButtonRightPaddleIndicator" Text="Right paddle · released" Margin="4" Padding="8,6" Background="#202A36" />
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
             </StackPanel>
 
             <StackPanel Grid.Column="2">
