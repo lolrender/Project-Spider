@@ -57,6 +57,8 @@ public sealed class Ferrari458UsbInputService
                         continue;
                     }
 
+                    var connectionPublished = false;
+
                     try
                     {
                         var interfaceNumber = wheel.Configs[0].Interfaces[0].Number;
@@ -126,7 +128,7 @@ public sealed class Ferrari458UsbInputService
                         NotifyStatus("Move the wheel and pedals.");
 
                         if (firstReport is not null)
-                            PublishReport(firstReport);
+                            PublishReport(firstReport, ref connectionPublished);
 
                         var buffer = new byte[64];
 
@@ -148,7 +150,7 @@ public sealed class Ferrari458UsbInputService
                                 continue;
                             }
 
-                            PublishReport(report!);
+                            PublishReport(report!, ref connectionPublished);
                         }
                     }
                     finally
@@ -157,7 +159,11 @@ public sealed class Ferrari458UsbInputService
                         // any downstream virtual controller.
                         try
                         {
-                            ConnectionChanged?.Invoke(false);
+                            if (connectionPublished)
+                            {
+                                connectionPublished = false;
+                                ConnectionChanged?.Invoke(false);
+                            }
                         }
                         finally
                         {
@@ -190,9 +196,14 @@ public sealed class Ferrari458UsbInputService
         }
     }
 
-    private void PublishReport(WheelReport report)
+    private void PublishReport(WheelReport report, ref bool connectionPublished)
     {
-        ConnectionChanged?.Invoke(true);
+        if (!connectionPublished)
+        {
+            connectionPublished = true;
+            ConnectionChanged?.Invoke(true);
+        }
+
         ReportReceived?.Invoke(report);
     }
 
