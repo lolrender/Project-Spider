@@ -18,12 +18,14 @@ public partial class MainWindow : Window
     private HidMaestroControllerSession? _controllerSession;
     private WheelCalibration _calibration = WheelCalibration.Default;
     private bool _startingOrStopping;
+    private bool _windowInitialized;
     private static readonly string SettingsDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ProjectSpider");
     private static readonly string SettingsPath = System.IO.Path.Combine(SettingsDirectory, "settings.json");
 
     public MainWindow()
     {
         InitializeComponent();
+        _windowInitialized = true;
 
         _input.StatusChanged += message =>
             Dispatcher.BeginInvoke(new Action(() =>
@@ -300,7 +302,7 @@ public partial class MainWindow : Window
 
     private void ResponseSetting_ValueChanged(object sender, RoutedEventArgs e)
     {
-        if (SteeringGraph is null)
+        if (!_windowInitialized || SteeringGraph is null || DeadzoneBox is null)
             return;
         DeadzoneBox.Text = SteeringDeadzoneSlider.Value.ToString(CultureInfo.InvariantCulture);
         UpdateResponseSettings();
@@ -308,7 +310,7 @@ public partial class MainWindow : Window
 
     private void ResponseGraph_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        if (SteeringGraph is not null)
+        if (_windowInitialized && SteeringGraph is not null)
             UpdateResponseSettings();
     }
 
