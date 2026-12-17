@@ -53,9 +53,9 @@ public static class HidMaestroVirtualWheelFactory
         }
 
         var confirmationMessage =
-            "Project Spider is about to create its development virtual wheel.\\n\\n" +
-            "Backend selection: automatic\\n" +
-            $"Development identity: {DevelopmentVendorId:X4}:{DevelopmentProductId:X4}\\n" +
+            "Project Spider is about to create its development virtual wheel.\n\n" +
+            "Backend selection: automatic\n" +
+            $"Development identity: {DevelopmentVendorId:X4}:{DevelopmentProductId:X4}\n" +
             "This is separate from the physical wheel identity 044F:B671.\n\n" +
             "If the required backend driver is missing, setup will install it machine-wide. " +
             "UMDF2 installation can add the HIDMaestro signing certificate to Windows trusted " +
