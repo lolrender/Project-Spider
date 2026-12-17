@@ -19,8 +19,10 @@ public partial class MainWindow : Window
     private WheelCalibration _calibration = WheelCalibration.Default;
     private bool _startingOrStopping;
     private bool _windowInitialized;
+    private bool _updatingCalibrationControls;
     private bool _loadingProfiles;
     private bool _wizardActive;
+    private CalibrationWindow? _calibrationWindow;
     private int _wizardStep;
     private WheelReport? _latestReport;
     private string _activeProfile = "Default";
@@ -162,8 +164,9 @@ public partial class MainWindow : Window
                 _calibration.ThrottleMinimum, _calibration.ThrottleMaximum,
                 _calibration.BrakeMinimum, _calibration.BrakeMaximum);
             _profiles[_activeProfile] = _calibration;
+            _controllerSession?.UpdateCalibration(_calibration);
             SaveProfiles();
-            StatusText.Text = $"Response settings saved to '{_activeProfile}'. Restart the wheel engine to apply them.";
+            StatusText.Text = $"Response settings saved to '{_activeProfile}' and applied live.";
         }
         catch (Exception exception)
         {
@@ -219,15 +222,25 @@ public partial class MainWindow : Window
 
     private void ApplyCalibrationToControls(WheelCalibration value)
     {
-        SteeringSensitivitySlider.Value = value.SteeringSensitivity;
-        SteeringDeadzoneSlider.Value = value.SteeringDeadzone;
-        SteeringCurveSlider.Value = value.SteeringResponseCurve;
-        InvertSteeringCheckBox.IsChecked = value.InvertSteering;
-        ThrottleDeadzoneSlider.Value = value.ThrottleDeadzone;
-        ThrottleCurveSlider.Value = value.ThrottleCurve;
-        BrakeDeadzoneSlider.Value = value.BrakeDeadzone;
-        BrakeCurveSlider.Value = value.BrakeCurve;
+        _updatingCalibrationControls = true;
+        try
+        {
+            SteeringSensitivitySlider.Value = value.SteeringSensitivity;
+            SteeringDeadzoneSlider.Value = value.SteeringDeadzone;
+            SteeringCurveSlider.Value = value.SteeringResponseCurve;
+            InvertSteeringCheckBox.IsChecked = value.InvertSteering;
+            ThrottleDeadzoneSlider.Value = value.ThrottleDeadzone;
+            ThrottleCurveSlider.Value = value.ThrottleCurve;
+            BrakeDeadzoneSlider.Value = value.BrakeDeadzone;
+            BrakeCurveSlider.Value = value.BrakeCurve;
+        }
+        finally
+        {
+            _updatingCalibrationControls = false;
+        }
+
         UpdateResponseSettings();
+        _controllerSession?.UpdateCalibration(value);
     }
 
     private void RefreshProfileSelector()
@@ -269,6 +282,7 @@ public partial class MainWindow : Window
                 _calibration.BrakeMinimum, _calibration.BrakeMaximum);
             _profiles[name] = _calibration;
             _activeProfile = name;
+            _controllerSession?.UpdateCalibration(_calibration);
             SaveProfiles();
             RefreshProfileSelector();
             StatusText.Text = $"Profile '{name}' saved.";
@@ -290,6 +304,7 @@ public partial class MainWindow : Window
 
         _profiles[name] = _calibration;
         _activeProfile = name;
+        _controllerSession?.UpdateCalibration(_calibration);
         SaveProfiles();
         RefreshProfileSelector();
         StatusText.Text = $"Created profile '{name}'. Save changes to customize it.";
@@ -318,10 +333,14 @@ public partial class MainWindow : Window
 
     private void WizardStartButton_Click(object sender, RoutedEventArgs e)
     {
+        if (_wizardActive)
+            return;
+
         if (ConnectionText.Text != "Connected" || _latestReport is null)
         {
-            WizardStepText.Text = "WHEEL NOT CONNECTED";
-            WizardInstructionText.Text = "Start the wheel engine and connect the Ferrari 458 Spider before beginning.";
+            MessageBox.Show(this,
+                "Start the wheel engine and connect the Ferrari 458 Spider before beginning calibration.",
+                "Wheel not connected", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -331,12 +350,28 @@ public partial class MainWindow : Window
         _wizardThrottleMaximum = 0;
         _wizardBrakeMinimum = WheelReport.PedalMaximum;
         _wizardBrakeMaximum = 0;
-        WizardStartButton.IsEnabled = false;
-        WizardNextButton.IsEnabled = true;
+
+        var window = new CalibrationWindow { Owner = this };
+        _calibrationWindow = window;
+        window.NextRequested += CalibrationWizard_NextRequested;
+        window.DoneRequested += (_, _) => window.Close();
+        window.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_calibrationWindow, window))
+                _calibrationWindow = null;
+            _wizardActive = false;
+            SetCalibrationControlsEnabled(true);
+        };
+
+        SetCalibrationControlsEnabled(true);
+        window.SetLiveInputs(_latestReport.ThrottleRaw, _latestReport.BrakeRaw,
+            _latestReport.SteeringRaw, WheelReport.PedalMaximum);
         ShowWizardStep();
+        window.Show();
+        window.Activate();
     }
 
-    private void WizardNextButton_Click(object sender, RoutedEventArgs e)
+    private void CalibrationWizard_NextRequested(object? sender, EventArgs e)
     {
         if (!_wizardActive || _latestReport is null)
             return;
@@ -363,7 +398,8 @@ public partial class MainWindow : Window
             case 5:
                 if (_wizardThrottleMaximum - _wizardThrottleMinimum < 50)
                 {
-                    WizardCaptureText.Text = "Not enough throttle movement detected. Fully press and release the pedal, then select Capture / Next.";
+                    _calibrationWindow?.SetCaptureText(
+                        "Not enough throttle movement detected. Fully press and release the pedal, then select Capture / Next.");
                     return;
                 }
                 _wizardBrakeMinimum = WheelReport.PedalMaximum;
@@ -373,7 +409,8 @@ public partial class MainWindow : Window
             case 6:
                 if (_wizardBrakeMaximum - _wizardBrakeMinimum < 50)
                 {
-                    WizardCaptureText.Text = "Not enough brake movement detected. Fully press and release the pedal, then select Finish.";
+                    _calibrationWindow?.SetCaptureText(
+                        "Not enough brake movement detected. Fully press and release the pedal, then select Finish Calibration.");
                     return;
                 }
                 FinishCalibrationWizard();
@@ -385,36 +422,62 @@ public partial class MainWindow : Window
 
     private void ShowWizardStep()
     {
-        WizardProgressBar.Value = _wizardStep;
-        WizardStepText.Text = $"STEP {_wizardStep} OF 6";
-        WizardNextButton.Content = _wizardStep == 6 ? "FINISH CALIBRATION" : "CAPTURE / NEXT";
-        WizardInstructionText.Text = _wizardStep switch
+        if (_calibrationWindow is null)
+            return;
+
+        string title;
+        string instruction;
+        string capture;
+
+        switch (_wizardStep)
         {
-            1 => "Confirm the wheel is connected and responding, then select Next.",
-            2 => "Release the wheel and both pedals. Keep everything centered/resting, then select Capture / Next.",
-            3 => "Turn the wheel fully LEFT and hold it there. Select Capture / Next.",
-            4 => "Turn the wheel fully RIGHT and hold it there. Select Capture / Next.",
-            5 => "Press the throttle fully, then release it fully. The wizard records the live minimum and maximum as you move it.",
-            6 => "Press the brake fully, then release it fully. The wizard records the live minimum and maximum as you move it.",
-            _ => ""
-        };
-        WizardCaptureText.Text = _wizardStep switch
-        {
-            1 => "Connection confirmed.",
-            2 => "Ready to capture steering center.",
-            3 => "Ready to capture full-left position.",
-            4 => "Ready to capture full-right position.",
-            5 => "Move throttle through its full travel.",
-            6 => "Move brake through its full travel.",
-            _ => ""
-        };
+            case 1:
+                title = "Connection check";
+                instruction = "Your wheel is connected and sending input. Select Next to begin.";
+                capture = "Live steering, throttle, and brake readings are active below.";
+                break;
+            case 2:
+                title = "Center the wheel";
+                instruction = "Release the wheel and both pedals. Keep the wheel centered and pedals fully released, then select Capture / Next.";
+                capture = "Ready to capture the steering center position.";
+                break;
+            case 3:
+                title = "Full-left steering";
+                instruction = "Turn the wheel fully LEFT and hold it there. Select Capture / Next.";
+                capture = "Ready to capture the full-left steering limit.";
+                break;
+            case 4:
+                title = "Full-right steering";
+                instruction = "Turn the wheel fully RIGHT and hold it there. Select Capture / Next.";
+                capture = "Ready to capture the full-right steering limit.";
+                break;
+            case 5:
+                title = "Throttle range";
+                instruction = "Press the throttle fully, then release it fully. The live bar should move through its full range before you select Capture / Next.";
+                capture = $"THROTTLE RAW RANGE  {_wizardThrottleMinimum} - {_wizardThrottleMaximum}";
+                break;
+            case 6:
+                title = "Brake range";
+                instruction = "Press the brake fully, then release it fully. The live bar should move through its full range before you select Finish Calibration.";
+                capture = $"BRAKE RAW RANGE  {_wizardBrakeMinimum} - {_wizardBrakeMaximum}";
+                break;
+            default:
+                title = "Calibration";
+                instruction = "";
+                capture = "";
+                break;
+        }
+
+        _calibrationWindow.SetStep(_wizardStep, title, instruction, capture,
+            _wizardStep == 6 ? "FINISH CALIBRATION" : (_wizardStep == 1 ? "NEXT" : "CAPTURE / NEXT"));
     }
 
     private void FinishCalibrationWizard()
     {
         if (_wizardSteeringMinimum >= _wizardCenter || _wizardCenter >= _wizardSteeringMaximum)
         {
-            WizardCaptureText.Text = "Steering values are not in left < center < right order. Restart calibration and repeat the steering steps.";
+            _calibrationWindow?.SetCaptureText(
+                "Steering readings were not in left < center < right order. Close this window and restart calibration.");
             return;
         }
 
@@ -425,22 +488,23 @@ public partial class MainWindow : Window
                 _wizardThrottleMinimum, _wizardThrottleMaximum,
                 _wizardBrakeMinimum, _wizardBrakeMaximum);
             _profiles[_activeProfile] = _calibration;
+            _controllerSession?.UpdateCalibration(_calibration);
             SaveProfiles();
             _wizardActive = false;
-            WizardProgressBar.Value = 6;
-            WizardStepText.Text = "CALIBRATION COMPLETE";
-            WizardInstructionText.Text = "Captured ranges saved to the active profile. Stop and restart the wheel engine to apply them.";
-            WizardCaptureText.Text =
-                $"STEER  L {_wizardSteeringMinimum}  C {_wizardCenter}  R {_wizardSteeringMaximum}\n" +
+            SetCalibrationControlsEnabled(true);
+
+            var summary =
+                $"ACTIVE PROFILE  {_activeProfile}\n" +
+                $"STEERING  LEFT {_wizardSteeringMinimum}  CENTER {_wizardCenter}  RIGHT {_wizardSteeringMaximum}\n" +
                 $"THROTTLE  MIN {_wizardThrottleMinimum}  MAX {_wizardThrottleMaximum}\n" +
-                $"BRAKE  MIN {_wizardBrakeMinimum}  MAX {_wizardBrakeMaximum}";
-            WizardNextButton.IsEnabled = false;
-            WizardStartButton.IsEnabled = true;
-            StatusText.Text = $"Calibration saved to '{_activeProfile}'. Restart the wheel engine to apply it.";
+                $"BRAKE  MIN {_wizardBrakeMinimum}  MAX {_wizardBrakeMaximum}\n\n" +
+                "Saved and applied to the active virtual wheel.";
+            _calibrationWindow?.ShowComplete(summary);
+            StatusText.Text = $"Calibration saved to '{_activeProfile}' and applied live.";
         }
         catch (Exception exception)
         {
-            WizardCaptureText.Text = $"Calibration failed: {exception.Message}";
+            _calibrationWindow?.SetCaptureText($"Calibration could not be saved: {exception.Message}");
         }
     }
 
@@ -453,12 +517,9 @@ public partial class MainWindow : Window
         _calibration = WheelCalibration.Default;
         _profiles[_activeProfile] = _calibration;
         ApplyCalibrationToControls(_calibration);
+        _controllerSession?.UpdateCalibration(_calibration);
         SaveProfiles();
-        WizardProgressBar.Value = 0;
-        WizardStepText.Text = "READY TO CALIBRATE";
-        WizardInstructionText.Text = "Start the wheel engine and connect your Ferrari 458 Spider before beginning.";
-        WizardCaptureText.Text = "No calibration data captured yet.";
-        StatusText.Text = $"Defaults restored for '{_activeProfile}'.";
+        StatusText.Text = $"Defaults restored for '{_activeProfile}' and applied live.";
     }
 
     private sealed class CalibrationSettings
@@ -508,9 +569,22 @@ public partial class MainWindow : Window
 
     private void ResponseSetting_ValueChanged(object sender, RoutedEventArgs e)
     {
-        if (!_windowInitialized || SteeringGraph is null)
+        if (!_windowInitialized || _updatingCalibrationControls || SteeringGraph is null)
             return;
+
         UpdateResponseSettings();
+        try
+        {
+            _calibration = BuildCalibrationFromControls(
+                _calibration.SteeringMinimum, _calibration.SteeringCenter, _calibration.SteeringMaximum,
+                _calibration.ThrottleMinimum, _calibration.ThrottleMaximum,
+                _calibration.BrakeMinimum, _calibration.BrakeMaximum);
+            _controllerSession?.UpdateCalibration(_calibration);
+        }
+        catch (Exception exception)
+        {
+            StatusText.Text = $"Settings could not be applied: {exception.Message}";
+        }
     }
 
     private void ResponseGraph_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -578,17 +652,20 @@ public partial class MainWindow : Window
     private void UpdateInput(WheelReport report)
     {
         _latestReport = report;
+        _calibrationWindow?.UpdateLiveInputs(report.ThrottleRaw, report.BrakeRaw,
+            report.SteeringRaw, WheelReport.PedalMaximum);
+
         if (_wizardActive && _wizardStep == 5)
         {
             _wizardThrottleMinimum = Math.Min(_wizardThrottleMinimum, report.ThrottleRaw);
             _wizardThrottleMaximum = Math.Max(_wizardThrottleMaximum, report.ThrottleRaw);
-            WizardCaptureText.Text = $"THROTTLE  MIN {_wizardThrottleMinimum}  MAX {_wizardThrottleMaximum}";
+            _calibrationWindow?.SetCaptureText($"THROTTLE RAW RANGE  {_wizardThrottleMinimum} - {_wizardThrottleMaximum}");
         }
         else if (_wizardActive && _wizardStep == 6)
         {
             _wizardBrakeMinimum = Math.Min(_wizardBrakeMinimum, report.BrakeRaw);
             _wizardBrakeMaximum = Math.Max(_wizardBrakeMaximum, report.BrakeRaw);
-            WizardCaptureText.Text = $"BRAKE  MIN {_wizardBrakeMinimum}  MAX {_wizardBrakeMaximum}";
+            _calibrationWindow?.SetCaptureText($"BRAKE RAW RANGE  {_wizardBrakeMinimum} - {_wizardBrakeMaximum}");
         }
 
         // Visualize the calibrated values that are actually sent to HIDMaestro,
@@ -657,22 +734,24 @@ public partial class MainWindow : Window
 
     private void SetCalibrationControlsEnabled(bool enabled)
     {
-        SteeringSensitivitySlider.IsEnabled = enabled;
-        SteeringDeadzoneSlider.IsEnabled = enabled;
-        SteeringCurveSlider.IsEnabled = enabled;
-        InvertSteeringCheckBox.IsEnabled = enabled;
-        ThrottleDeadzoneSlider.IsEnabled = enabled;
-        ThrottleCurveSlider.IsEnabled = enabled;
-        BrakeDeadzoneSlider.IsEnabled = enabled;
-        BrakeCurveSlider.IsEnabled = enabled;
-        ProfileComboBox.IsEnabled = enabled;
-        ProfileNameBox.IsEnabled = enabled;
+        // Calibration and response controls now update the live output safely,
+        // so the wheel can remain running while settings or profiles are edited.
+        SteeringSensitivitySlider.IsEnabled = true;
+        SteeringDeadzoneSlider.IsEnabled = true;
+        SteeringCurveSlider.IsEnabled = true;
+        InvertSteeringCheckBox.IsEnabled = true;
+        ThrottleDeadzoneSlider.IsEnabled = true;
+        ThrottleCurveSlider.IsEnabled = true;
+        BrakeDeadzoneSlider.IsEnabled = true;
+        BrakeCurveSlider.IsEnabled = true;
+        ProfileComboBox.IsEnabled = true;
+        ProfileNameBox.IsEnabled = true;
         WizardStartButton.IsEnabled = !_wizardActive;
-        WizardNextButton.IsEnabled = _wizardActive;
     }
 
     protected override async void OnClosed(EventArgs e)
     {
+        _calibrationWindow?.Close();
         _cancellation?.Cancel();
         if (_inputTask is not null)
         {
