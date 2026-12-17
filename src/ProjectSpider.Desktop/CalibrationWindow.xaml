@@ -1,0 +1,105 @@
+<Window x:Class="ProjectSpider.Desktop.CalibrationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Project Spider — Calibration"
+        Width="680" Height="590" MinWidth="620" MinHeight="540"
+        ResizeMode="CanResize"
+        Background="{StaticResource WindowBrush}"
+        Foreground="{StaticResource InkBrush}"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="PROJECT SPIDER" FontSize="11" FontWeight="Bold"
+                           Foreground="{StaticResource MutedBrush}"/>
+                <TextBlock Text="INPUT CALIBRATION" FontSize="23" FontWeight="Bold"
+                           Margin="0,3,0,0"/>
+                <TextBlock Text="FERRARI 458 SPIDER  /  LIVE INPUT DETECTION"
+                           FontSize="10" Foreground="{StaticResource MutedBrush}"
+                           Margin="0,4,0,0"/>
+            </StackPanel>
+        </Grid>
+        <StackPanel Grid.Row="1" Margin="0,0,0,16">
+            <Grid Margin="0,0,0,7">
+                <TextBlock x:Name="StepText" Text="STEP 1 OF 6 · CONNECTION CHECK"
+                           Style="{StaticResource SectionLabel}" Foreground="{StaticResource AccentBrush}"/>
+                <TextBlock Text="6-STAGE SETUP" HorizontalAlignment="Right"
+                           Style="{StaticResource SectionLabel}"/>
+            </Grid>
+            <ProgressBar x:Name="StepProgressBar" Minimum="0" Maximum="6" Value="1" Height="7"/>
+        </StackPanel>
+        <Border Grid.Row="2" Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1"
+                CornerRadius="6" Padding="16" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="CURRENT STEP" Style="{StaticResource SectionLabel}"/>
+                <TextBlock x:Name="InstructionText"
+                           Text="Your wheel is connected and sending input. Select Next to begin."
+                           FontSize="14" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="3" Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1"
+                CornerRadius="6" Padding="16">
+            <StackPanel>
+                <TextBlock Text="LIVE INPUT MONITOR" Style="{StaticResource SectionLabel}"
+                           Margin="0,0,0,14"/>
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="THROTTLE" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="ThrottleRawText" Grid.Column="1" Text="0 / 1023"
+                               FontFamily="Consolas" Foreground="{StaticResource MutedBrush}"/>
+                </Grid>
+                <ProgressBar x:Name="ThrottleProgressBar" Minimum="0" Maximum="100" Value="0"
+                             Height="18" Foreground="#76BFAE" Background="{StaticResource TrackBrush}"
+                             Margin="0,0,0,20"/>
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="BRAKE" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="BrakeRawText" Grid.Column="1" Text="0 / 1023"
+                               FontFamily="Consolas" Foreground="{StaticResource MutedBrush}"/>
+                </Grid>
+                <ProgressBar x:Name="BrakeProgressBar" Minimum="0" Maximum="100" Value="0"
+                             Height="18" Foreground="#D0D0D0" Background="{StaticResource TrackBrush}"
+                             Margin="0,0,0,20"/>
+                <Grid Margin="0,0,0,7">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="STEERING POSITION" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="SteeringRawText" Grid.Column="1" Text="32768"
+                               FontFamily="Consolas" Foreground="{StaticResource MutedBrush}"/>
+                </Grid>
+                <ProgressBar x:Name="SteeringProgressBar" Minimum="0" Maximum="65535"
+                             Value="32768" Height="10" Foreground="#A8A8A8"
+                             Background="{StaticResource TrackBrush}"/>
+                <TextBlock Text="LEFT                                      CENTER                                      RIGHT"
+                           FontSize="9" Foreground="{StaticResource MutedBrush}"
+                           Margin="0,5,0,0" TextWrapping="NoWrap"/>
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="4" Background="#0D0D0D" BorderBrush="{StaticResource PanelBorderBrush}"
+                BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,14,0,14">
+            <StackPanel>
+                <TextBlock Text="CAPTURE STATUS" Style="{StaticResource SectionLabel}"/>
+                <TextBlock x:Name="CaptureText"
+                           Text="Live steering, throttle, and brake readings are active below."
+                           FontFamily="Consolas" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                           TextWrapping="Wrap" Margin="0,7,0,0"/>
+            </StackPanel>
+        </Border>
+        <Grid Grid.Row="5">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Button x:Name="CancelButton" Content="CANCEL" Style="{StaticResource SecondaryButton}"
+                    HorizontalAlignment="Left" Click="CancelButton_Click"/>
+            <Button x:Name="NextButton" Grid.Column="1" Content="CAPTURE / NEXT"
+                    Style="{StaticResource SecondaryButton}" Click="NextButton_Click"/>
+        </Grid>
+    </Grid>
+</Window>
