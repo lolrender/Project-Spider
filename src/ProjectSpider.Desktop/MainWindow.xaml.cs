@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Text.Json;
 using ProjectSpider;
 
 namespace ProjectSpider.Desktop;
@@ -16,6 +17,8 @@ public partial class MainWindow : Window
     private HidMaestroControllerSession? _controllerSession;
     private WheelCalibration _calibration = WheelCalibration.Default;
     private bool _startingOrStopping;
+    private static readonly string SettingsDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ProjectSpider");
+    private static readonly string SettingsPath = Path.Combine(SettingsDirectory, "settings.json");
 
     public MainWindow()
     {
@@ -53,6 +56,7 @@ public partial class MainWindow : Window
 
         _input.ReportReceived += report => Dispatcher.BeginInvoke(new Action(() => UpdateInput(report)));
         SetCalibrationControlsEnabled(true);
+        LoadSavedCalibration();
         UpdateResponseSettings();
     }
 
@@ -153,11 +157,12 @@ public partial class MainWindow : Window
                 brakeCurve: BrakeCurveSlider.Value);
 
             _calibration = next;
-            StatusText.Text = "Calibration values accepted. They will be used next time the virtual wheel starts.";
+            SaveCalibration(next);
+            StatusText.Text = "Settings saved. Restart the wheel engine to apply changes.";
             MessageBox.Show(
                 this,
-                "Calibration values saved for this session. Stop and restart the wheel engine to apply new values.",
-                "Calibration updated",
+                $"Settings saved to {SettingsPath}. Stop and restart the wheel engine to apply them.",
+                "Settings saved",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
         }
@@ -170,6 +175,125 @@ public partial class MainWindow : Window
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
+    }
+
+    private void LoadSavedCalibration()
+    {
+        if (!File.Exists(SettingsPath))
+            return;
+
+        try
+        {
+            var saved = JsonSerializer.Deserialize<CalibrationSettings>(File.ReadAllText(SettingsPath));
+            if (saved is null || saved.Version != 1)
+                return;
+
+            _calibration = saved.ToCalibration();
+            SteeringMinBox.Text = _calibration.SteeringMinimum.ToString(CultureInfo.InvariantCulture);
+            SteeringCenterBox.Text = _calibration.SteeringCenter.ToString(CultureInfo.InvariantCulture);
+            SteeringMaxBox.Text = _calibration.SteeringMaximum.ToString(CultureInfo.InvariantCulture);
+            DeadzoneBox.Text = _calibration.SteeringDeadzone.ToString(CultureInfo.InvariantCulture);
+            ThrottleMinBox.Text = _calibration.ThrottleMinimum.ToString(CultureInfo.InvariantCulture);
+            ThrottleMaxBox.Text = _calibration.ThrottleMaximum.ToString(CultureInfo.InvariantCulture);
+            BrakeMinBox.Text = _calibration.BrakeMinimum.ToString(CultureInfo.InvariantCulture);
+            BrakeMaxBox.Text = _calibration.BrakeMaximum.ToString(CultureInfo.InvariantCulture);
+            SteeringSensitivitySlider.Value = _calibration.SteeringSensitivity;
+            SteeringDeadzoneSlider.Value = _calibration.SteeringDeadzone;
+            SteeringCurveSlider.Value = _calibration.SteeringResponseCurve;
+            InvertSteeringCheckBox.IsChecked = _calibration.InvertSteering;
+            ThrottleDeadzoneSlider.Value = _calibration.ThrottleDeadzone;
+            ThrottleCurveSlider.Value = _calibration.ThrottleCurve;
+            BrakeDeadzoneSlider.Value = _calibration.BrakeDeadzone;
+            BrakeCurveSlider.Value = _calibration.BrakeCurve;
+        }
+        catch (Exception exception)
+        {
+            StatusText.Text = $"Saved settings could not be loaded: {exception.Message}";
+        }
+    }
+
+    private static void SaveCalibration(WheelCalibration calibration)
+    {
+        Directory.CreateDirectory(SettingsDirectory);
+        var document = CalibrationSettings.FromCalibration(calibration);
+        var temporaryPath = SettingsPath + ".tmp";
+        File.WriteAllText(temporaryPath, JsonSerializer.Serialize(document, new JsonSerializerOptions { WriteIndented = true }));
+        File.Move(temporaryPath, SettingsPath, true);
+    }
+
+    private void RestoreDefaultsButton_Click(object sender, RoutedEventArgs e)
+    {
+        var result = MessageBox.Show(this,
+            "Restore all steering and pedal calibration settings to their defaults?",
+            "Restore defaults", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        var defaults = WheelCalibration.Default;
+        SteeringMinBox.Text = defaults.SteeringMinimum.ToString(CultureInfo.InvariantCulture);
+        SteeringCenterBox.Text = defaults.SteeringCenter.ToString(CultureInfo.InvariantCulture);
+        SteeringMaxBox.Text = defaults.SteeringMaximum.ToString(CultureInfo.InvariantCulture);
+        DeadzoneBox.Text = defaults.SteeringDeadzone.ToString(CultureInfo.InvariantCulture);
+        ThrottleMinBox.Text = defaults.ThrottleMinimum.ToString(CultureInfo.InvariantCulture);
+        ThrottleMaxBox.Text = defaults.ThrottleMaximum.ToString(CultureInfo.InvariantCulture);
+        BrakeMinBox.Text = defaults.BrakeMinimum.ToString(CultureInfo.InvariantCulture);
+        BrakeMaxBox.Text = defaults.BrakeMaximum.ToString(CultureInfo.InvariantCulture);
+        SteeringSensitivitySlider.Value = defaults.SteeringSensitivity;
+        SteeringDeadzoneSlider.Value = defaults.SteeringDeadzone;
+        SteeringCurveSlider.Value = defaults.SteeringResponseCurve;
+        InvertSteeringCheckBox.IsChecked = defaults.InvertSteering;
+        ThrottleDeadzoneSlider.Value = defaults.ThrottleDeadzone;
+        ThrottleCurveSlider.Value = defaults.ThrottleCurve;
+        BrakeDeadzoneSlider.Value = defaults.BrakeDeadzone;
+        BrakeCurveSlider.Value = defaults.BrakeCurve;
+        _calibration = defaults;
+        SaveCalibration(defaults);
+        StatusText.Text = "Default calibration restored and saved.";
+    }
+
+    private sealed class CalibrationSettings
+    {
+        public int Version { get; set; } = 1;
+        public ushort SteeringMinimum { get; set; }
+        public ushort SteeringCenter { get; set; }
+        public ushort SteeringMaximum { get; set; }
+        public double SteeringDeadzone { get; set; }
+        public double SteeringSensitivity { get; set; } = 1;
+        public double SteeringResponseCurve { get; set; } = 1;
+        public bool InvertSteering { get; set; }
+        public ushort ThrottleMinimum { get; set; }
+        public ushort ThrottleMaximum { get; set; }
+        public double ThrottleDeadzone { get; set; }
+        public double ThrottleCurve { get; set; } = 1;
+        public ushort BrakeMinimum { get; set; }
+        public ushort BrakeMaximum { get; set; }
+        public double BrakeDeadzone { get; set; }
+        public double BrakeCurve { get; set; } = 1;
+
+        public WheelCalibration ToCalibration() => new(
+            SteeringMinimum, SteeringCenter, SteeringMaximum, SteeringDeadzone,
+            ThrottleMinimum, ThrottleMaximum, BrakeMinimum, BrakeMaximum,
+            SteeringSensitivity, SteeringResponseCurve, InvertSteering,
+            ThrottleDeadzone, ThrottleCurve, BrakeDeadzone, BrakeCurve);
+
+        public static CalibrationSettings FromCalibration(WheelCalibration value) => new()
+        {
+            SteeringMinimum = value.SteeringMinimum,
+            SteeringCenter = value.SteeringCenter,
+            SteeringMaximum = value.SteeringMaximum,
+            SteeringDeadzone = value.SteeringDeadzone,
+            SteeringSensitivity = value.SteeringSensitivity,
+            SteeringResponseCurve = value.SteeringResponseCurve,
+            InvertSteering = value.InvertSteering,
+            ThrottleMinimum = value.ThrottleMinimum,
+            ThrottleMaximum = value.ThrottleMaximum,
+            ThrottleDeadzone = value.ThrottleDeadzone,
+            ThrottleCurve = value.ThrottleCurve,
+            BrakeMinimum = value.BrakeMinimum,
+            BrakeMaximum = value.BrakeMaximum,
+            BrakeDeadzone = value.BrakeDeadzone,
+            BrakeCurve = value.BrakeCurve
+        };
     }
 
     private void ResponseSetting_ValueChanged(object sender, RoutedEventArgs e)
