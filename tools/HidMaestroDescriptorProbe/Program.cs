@@ -203,13 +203,13 @@ static bool RunCalibrationChecks()
         brakeMaximum: 950);
 
     var customEndpoints = Convert.ToHexString(HidWheelReportEncoder.Encode(
-        new WheelReport(50000, 100, 950, 0, 0), custom)) == "ff7f0080ff7f0008";
+        new WheelReport(50000, 100, 950, 0, 0), custom)) == "FF7F0080FF7F0008";
 
     var deadzoneBoundary = Convert.ToHexString(HidWheelReportEncoder.Encode(
         new WheelReport(32000, 100, 50, 0, 0), custom)) == "0000008000800008";
 
     var deadzoneRescales = Convert.ToHexString(HidWheelReportEncoder.Encode(
-        new WheelReport(34000, 500, 950, 0, 0), custom)) == "390e0000ff7f0008";
+        new WheelReport(34000, 500, 950, 0, 0), custom)) == "390E0000FF7F0008";
 
     var customEndpointActual = Convert.ToHexString(HidWheelReportEncoder.Encode(
         new WheelReport(50000, 100, 950, 0, 0), custom));
