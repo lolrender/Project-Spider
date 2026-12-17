@@ -80,15 +80,16 @@ public partial class MainWindow : Window
                 return;
             }
 
-            var session = HidMaestroVirtualWheelFactory.CreateAfterConsent(
-                message => MessageBox.Show(
-                    this,
-                    message,
-                    "Project Spider — system-level setup",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Warning) == MessageBoxResult.Yes,
-                message => Dispatcher.Invoke(() => StatusText.Text = message),
-                _calibration);
+            var session = await Task.Run(() =>
+                HidMaestroVirtualWheelFactory.CreateAfterConsent(
+                    message => Dispatcher.Invoke(() => MessageBox.Show(
+                        this,
+                        message,
+                        "Project Spider — system-level setup",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning) == MessageBoxResult.Yes),
+                    message => Dispatcher.BeginInvoke(new Action(() => StatusText.Text = message)),
+                    _calibration));
 
             if (session is null)
                 return;
