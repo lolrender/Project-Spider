@@ -254,10 +254,30 @@ static bool RunOutputBoundaryCheck()
                         submitted.SequenceEqual(expectedNeutral) &&
                         submitted.Length == HidWheelReportEncoder.ReportLength;
 
+    var customCalibration = new WheelCalibration(
+        steeringMinimum: 10000,
+        steeringCenter: 30000,
+        steeringMaximum: 50000,
+        throttleMinimum: 100,
+        throttleMaximum: 900,
+        brakeMinimum: 50,
+        brakeMaximum: 950);
+    byte[]? calibratedNeutral = null;
+    var calibratedOutput = new HidMaestroWheelOutput(
+        report => calibratedNeutral = report.ToArray(),
+        customCalibration);
+    calibratedOutput.SubmitNeutral();
+    var expectedCalibratedNeutral = HidWheelReportEncoder.Encode(
+        new WheelReport(30000, 100, 50, 0, 0),
+        customCalibration);
+    var calibratedNeutralPassed = calibratedNeutral is not null &&
+                                  calibratedNeutral.SequenceEqual(expectedCalibratedNeutral);
+
     Console.WriteLine();
     Console.WriteLine("Output-boundary checks:");
     Console.WriteLine($"  {(forwardingPassed ? "PASS" : "FAIL")}: adapter submits the complete encoded eight-byte report");
     Console.WriteLine($"  {(neutralPassed ? "PASS" : "FAIL")}: shutdown neutral report releases axes, buttons, and hat");
+    Console.WriteLine($"  {(calibratedNeutralPassed ? "PASS" : "FAIL")}: calibrated neutral report uses configured center and pedal release values");
 
     if (!forwardingPassed)
     {
@@ -271,7 +291,7 @@ static bool RunOutputBoundaryCheck()
         Console.WriteLine($"    Actual:           {(submitted is null ? "<no report>" : Convert.ToHexString(submitted))}");
     }
 
-    return forwardingPassed && neutralPassed;
+    return forwardingPassed && neutralPassed && calibratedNeutralPassed;
 }
 
 
