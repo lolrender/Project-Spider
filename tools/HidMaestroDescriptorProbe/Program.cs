@@ -85,7 +85,7 @@ Console.WriteLine(profileMatches && inputParserPassed && encoderChecksPassed && 
     ? "PASS: descriptor, parser, encoder, calibration, output-boundary, and lifecycle checks passed."
     : "FAIL: one or more descriptor, parser, encoder, calibration, output-boundary, or lifecycle checks failed.");
 
-return profileMatches && inputParserPassed && encoderChecksPassed && outputBoundaryPassed && lifecyclePassed ? 0 : 1;
+return profileMatches && inputParserPassed && encoderChecksPassed && calibrationChecksPassed && outputBoundaryPassed && lifecyclePassed ? 0 : 1;
 
 static bool RunInputParserChecks()
 {
@@ -206,7 +206,7 @@ static bool RunCalibrationChecks()
         new WheelReport(50000, 100, 950, 0, 0), custom)) == "ff7f0080ff7f0008";
 
     var deadzoneBoundary = Convert.ToHexString(HidWheelReportEncoder.Encode(
-        new WheelReport(32000, 100, 50, 0, 0), custom)) == "00000080 00800008".Replace(" ", "");
+        new WheelReport(32000, 100, 50, 0, 0), custom)) == "0000008000800008";
 
     var deadzoneRescales = Convert.ToHexString(HidWheelReportEncoder.Encode(
         new WheelReport(34000, 500, 950, 0, 0), custom)) == "390e0000ff7f0008";
