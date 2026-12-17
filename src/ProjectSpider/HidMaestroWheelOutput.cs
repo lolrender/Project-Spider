@@ -9,19 +9,22 @@ namespace ProjectSpider;
 public delegate void HidRawReportSubmitter(ReadOnlySpan<byte> report);
 
 /// <summary>
-/// Sends encoded Ferrari 458 Spider reports to an already-created
+/// Sends calibrated Ferrari 458 Spider reports to an already-created
 /// HIDMaestro controller. This adapter does not create, install, or dispose
 /// the controller; its owner controls the controller lifecycle.
 /// </summary>
 public sealed class HidMaestroWheelOutput
 {
-    private static readonly WheelReport NeutralReport =
-        new(WheelReport.SteeringCenter, 0, 0, 0, 0);
-
     private readonly HidRawReportSubmitter _submitRawReport;
+    private readonly WheelCalibration _calibration;
+    private readonly WheelReport _neutralReport;
 
-    public HidMaestroWheelOutput(HMController controller)
-        : this((controller ?? throw new ArgumentNullException(nameof(controller))).SubmitRawReport)
+    public HidMaestroWheelOutput(
+        HMController controller,
+        WheelCalibration? calibration = null)
+        : this(
+            (controller ?? throw new ArgumentNullException(nameof(controller))).SubmitRawReport,
+            calibration)
     {
     }
 
@@ -29,26 +32,35 @@ public sealed class HidMaestroWheelOutput
     /// Testable submission boundary. Production passes HMController.SubmitRawReport;
     /// offline tests can supply a sink without creating a virtual device.
     /// </summary>
-    public HidMaestroWheelOutput(HidRawReportSubmitter submitRawReport)
+    public HidMaestroWheelOutput(
+        HidRawReportSubmitter submitRawReport,
+        WheelCalibration? calibration = null)
     {
         _submitRawReport = submitRawReport ??
             throw new ArgumentNullException(nameof(submitRawReport));
+        _calibration = calibration ?? WheelCalibration.Default;
+        _neutralReport = new WheelReport(
+            _calibration.SteeringCenter,
+            _calibration.ThrottleMinimum,
+            _calibration.BrakeMinimum,
+            0,
+            0);
     }
 
     /// <summary>
-    /// Encodes one physical wheel report and submits its eight data bytes.
-    /// The descriptor has no Report ID, so no ID byte is prepended.
+    /// Encodes one physical wheel report with the selected calibration and
+    /// submits its eight data bytes. The descriptor has no Report ID.
     /// </summary>
     public void Submit(WheelReport report)
     {
         Span<byte> buffer = stackalloc byte[HidWheelReportEncoder.ReportLength];
-        HidWheelReportEncoder.Write(report, buffer);
+        HidWheelReportEncoder.Write(report, buffer, _calibration);
         _submitRawReport(buffer);
     }
 
     /// <summary>
-    /// Releases every axis, button, and the hat switch. Call when the physical
-    /// wheel disconnects or the input session is shutting down.
+    /// Releases every axis, button, and the hat switch using the calibrated
+    /// center and pedal release values.
     /// </summary>
-    public void SubmitNeutral() => Submit(NeutralReport);
+    public void SubmitNeutral() => Submit(_neutralReport);
 }
