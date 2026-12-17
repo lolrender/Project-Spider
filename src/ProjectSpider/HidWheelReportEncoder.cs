@@ -22,20 +22,33 @@ public static class HidWheelReportEncoder
     private const byte ButtonLeftPaddle = 1 << 6;
     private const byte ButtonRightPaddle = 1 << 7;
 
-    /// <summary>Creates a new complete eight-byte HID input report.</summary>
-    public static byte[] Encode(WheelReport report)
+    /// <summary>Creates a report using the verified default wheel calibration.</summary>
+    public static byte[] Encode(WheelReport report) =>
+        Encode(report, WheelCalibration.Default);
+
+    /// <summary>Creates a report using the supplied calibration.</summary>
+    public static byte[] Encode(WheelReport report, WheelCalibration calibration)
     {
         ArgumentNullException.ThrowIfNull(report);
+        ArgumentNullException.ThrowIfNull(calibration);
 
         var buffer = new byte[ReportLength];
-        Write(report, buffer);
+        Write(report, buffer, calibration);
         return buffer;
     }
 
-    /// <summary>Writes a complete report into a caller-provided buffer.</summary>
-    public static void Write(WheelReport report, Span<byte> destination)
+    /// <summary>Writes a report using the verified default wheel calibration.</summary>
+    public static void Write(WheelReport report, Span<byte> destination) =>
+        Write(report, destination, WheelCalibration.Default);
+
+    /// <summary>Writes a report using the supplied calibration.</summary>
+    public static void Write(
+        WheelReport report,
+        Span<byte> destination,
+        WheelCalibration calibration)
     {
         ArgumentNullException.ThrowIfNull(report);
+        ArgumentNullException.ThrowIfNull(calibration);
 
         if (destination.Length < ReportLength)
         {
@@ -44,16 +57,15 @@ public static class HidWheelReportEncoder
                 nameof(destination));
         }
 
-        // The physical wheel is centered at 0x8000. Subtracting 32768
-        // maps its full unsigned range exactly to signed 16-bit range.
-        var steering = (short)((int)report.SteeringRaw - WheelReport.SteeringCenter);
-
-        // HIDMaestro/Windows consumes these joystick axes as signed 16-bit
-        // values. Map released pedals to Logical Minimum (-32768) and full
-        // press to Logical Maximum (32767), rather than sending unsigned
-        // values that wrap at the signed midpoint.
-        var throttle = ScalePedal(report.ThrottleRaw);
-        var brake = ScalePedal(report.BrakeRaw);
+        var steering = ScaleSteering(report.SteeringRaw, calibration);
+        var throttle = ScalePedal(
+            report.ThrottleRaw,
+            calibration.ThrottleMinimum,
+            calibration.ThrottleMaximum);
+        var brake = ScalePedal(
+            report.BrakeRaw,
+            calibration.BrakeMinimum,
+            calibration.BrakeMaximum);
 
         BinaryPrimitives.WriteInt16LittleEndian(destination.Slice(0, 2), steering);
         BinaryPrimitives.WriteInt16LittleEndian(destination.Slice(2, 2), throttle);
@@ -63,11 +75,44 @@ public static class HidWheelReportEncoder
         destination[7] = EncodeHat(report);
     }
 
-    private static short ScalePedal(ushort raw)
+    private static short ScaleSteering(ushort raw, WheelCalibration calibration)
     {
-        var clamped = Math.Min((uint)raw, (uint)WheelReport.PedalMaximum);
-        var unsigned = (clamped * (uint)ushort.MaxValue + WheelReport.PedalMaximum / 2u) /
-                       WheelReport.PedalMaximum;
+        var clamped = Math.Clamp(
+            (int)raw,
+            (int)calibration.SteeringMinimum,
+            (int)calibration.SteeringMaximum);
+
+        var normalized = clamped <= calibration.SteeringCenter
+            ? (clamped - calibration.SteeringCenter) /
+              (double)(calibration.SteeringCenter - calibration.SteeringMinimum)
+            : (clamped - calibration.SteeringCenter) /
+              (double)(calibration.SteeringMaximum - calibration.SteeringCenter);
+
+        var magnitude = Math.Abs(normalized);
+        if (magnitude <= calibration.SteeringDeadzone)
+            return 0;
+
+        if (calibration.SteeringDeadzone > 0)
+        {
+            normalized = Math.CopySign(
+                (magnitude - calibration.SteeringDeadzone) /
+                (1.0 - calibration.SteeringDeadzone),
+                normalized);
+        }
+
+        var scale = normalized < 0 ? 32768.0 : 32767.0;
+        return (short)Math.Clamp(
+            (int)Math.Round(normalized * scale, MidpointRounding.AwayFromZero),
+            short.MinValue,
+            short.MaxValue);
+    }
+
+    private static short ScalePedal(ushort raw, ushort minimum, ushort maximum)
+    {
+        var clamped = Math.Clamp((int)raw, (int)minimum, (int)maximum);
+        var range = (uint)(maximum - minimum);
+        var offset = (uint)(clamped - minimum);
+        var unsigned = (offset * (uint)ushort.MaxValue + range / 2u) / range;
 
         return (short)((int)unsigned - 32768);
     }
