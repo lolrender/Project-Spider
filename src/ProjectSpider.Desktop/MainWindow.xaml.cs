@@ -661,8 +661,8 @@ public partial class MainWindow : Window
         BrakeCurveSlider.IsEnabled = enabled;
         ProfileComboBox.IsEnabled = enabled;
         ProfileNameBox.IsEnabled = enabled;
-        WizardStartButton.IsEnabled = enabled && !_wizardActive;
-        WizardNextButton.IsEnabled = enabled && _wizardActive;
+        WizardStartButton.IsEnabled = !_wizardActive;
+        WizardNextButton.IsEnabled = _wizardActive;
     }
 
     protected override async void OnClosed(EventArgs e)
