@@ -4,25 +4,7 @@ using ProjectSpider;
 // Descriptor-only experiment. Deliberately do not construct HMContext,
 // call CreateController, or call any driver installation API.
 
-var descriptor = new HidDescriptorBuilder()
-    .Joystick()
-    .AddAxis(
-        HMAxis.X,
-        bits: 16,
-        logicalMin: -32768,
-        logicalMax: 32767)
-    .AddAxis(
-        HMAxis.Z,
-        bits: 16,
-        logicalMin: -32768,
-        logicalMax: 32767)
-    .AddAxis(
-        HMAxis.Rz,
-        bits: 16,
-        logicalMin: 0,
-        logicalMax: ushort.MaxValue)
-    .AddButtons(8)
-    .AddHat(8);
+var descriptor = HidMaestroWheelDescriptor.Create();
 
 var profile = new HMProfileBuilder()
     .Id("project-spider-ferrari-458-descriptor")
