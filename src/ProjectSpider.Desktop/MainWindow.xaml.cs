@@ -759,7 +759,7 @@ public partial class MainWindow : Window
         BrakeCurveSlider.IsEnabled = true;
         ProfileComboBox.IsEnabled = true;
         ProfileNameBox.IsEnabled = true;
-        WizardStartButton.IsEnabled = !_wizardActive;
+        WizardStartButton.IsEnabled = _calibrationWindow is null;
     }
 
     protected override async void OnClosed(EventArgs e)
