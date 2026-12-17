@@ -3,14 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <SolidColorBrush x:Key="WindowBrush" Color="#101010" />
-        <SolidColorBrush x:Key="PanelBrush" Color="#191919" />
-        <SolidColorBrush x:Key="PanelBorderBrush" Color="#383838" />
+        <SolidColorBrush x:Key="WindowBrush" Color="#080808" />
+        <SolidColorBrush x:Key="PanelBrush" Color="#111111" />
+        <SolidColorBrush x:Key="PanelBorderBrush" Color="#292929" />
         <SolidColorBrush x:Key="InkBrush" Color="#EEEEEE" />
-        <SolidColorBrush x:Key="MutedBrush" Color="#999999" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#C8C8C8" />
-        <SolidColorBrush x:Key="InputBrush" Color="#141414" />
-        <SolidColorBrush x:Key="TrackBrush" Color="#393939" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#858585" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#E2E2E2" />
+        <SolidColorBrush x:Key="InputBrush" Color="#0C0C0C" />
+        <SolidColorBrush x:Key="TrackBrush" Color="#252525" />
 
         <Style TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
@@ -104,9 +104,9 @@
         </Style>
 
         <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="#242424" />
+            <Setter Property="Background" Value="#171717" />
             <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
-            <Setter Property="BorderBrush" Value="#505050" />
+            <Setter Property="BorderBrush" Value="#343434" />
         </Style>
 
         <Style TargetType="ProgressBar">
@@ -127,7 +127,7 @@
             <Setter Property="Padding" Value="8,8" />
             <Setter Property="MinHeight" Value="36" />
             <Setter Property="Background" Value="#242424" />
-            <Setter Property="Foreground" Value="#B8B8B8" />
+            <Setter Property="Foreground" Value="#C8C8C8" />
             <Setter Property="FontFamily" Value="Segoe UI" />
             <Setter Property="FontSize" Value="11" />
             <Setter Property="VerticalAlignment" Value="Center" />
