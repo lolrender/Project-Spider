@@ -52,12 +52,10 @@ public static class HidMaestroVirtualWheelFactory
                 "No HIDMaestro context, driver API, or virtual device was created.");
         }
 
-        var profile = BuildProfile();
-        var backend = HMContext.MachineBackend;
         var confirmationMessage =
-            $"Project Spider is about to create its development virtual wheel.\n\n" +
-            $"Backend: {backend}\n" +
-            $"Development identity: {DevelopmentVendorId:X4}:{DevelopmentProductId:X4}\n" +
+            "Project Spider is about to create its development virtual wheel.\\n\\n" +
+            "Backend selection: automatic\\n" +
+            $"Development identity: {DevelopmentVendorId:X4}:{DevelopmentProductId:X4}\\n" +
             "This is separate from the physical wheel identity 044F:B671.\n\n" +
             "If the required backend driver is missing, setup will install it machine-wide. " +
             "UMDF2 installation can add the HIDMaestro signing certificate to Windows trusted " +
@@ -72,9 +70,14 @@ public static class HidMaestroVirtualWheelFactory
             return null;
         }
 
+        // Do not touch HIDMaestro or query the backend until the user has
+        // approved the system-level setup above.
+        var profile = BuildProfile();
+        var backend = HMContext.MachineBackend;
+
         // HMContext starts SDK prewarm work in its constructor. Keep that
         // behind explicit confirmation, not on normal app startup.
-        statusChanged?.Invoke("Initializing HIDMaestro...");
+        statusChanged?.Invoke($"Initializing HIDMaestro ({backend})...");
         var context = new HMContext();
         try
         {
