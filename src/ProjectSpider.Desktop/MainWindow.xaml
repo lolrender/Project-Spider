@@ -165,19 +165,19 @@
                             <TextBlock Text="12 INPUTS" HorizontalAlignment="Right"
                                        FontSize="10" Foreground="{StaticResource MutedBrush}" />
                         </Grid>
-                        <UniformGrid Columns="3">
+                        <UniformGrid Columns="4">
                             <TextBlock x:Name="ButtonAIndicator" Text="A · released" Style="{StaticResource ButtonIndicator}" />
                             <TextBlock x:Name="ButtonBIndicator" Text="B · released" Style="{StaticResource ButtonIndicator}" />
                             <TextBlock x:Name="ButtonXIndicator" Text="X · released" Style="{StaticResource ButtonIndicator}" />
                             <TextBlock x:Name="ButtonYIndicator" Text="Y · released" Style="{StaticResource ButtonIndicator}" />
                             <TextBlock x:Name="ButtonStartIndicator" Text="Start · released" Style="{StaticResource ButtonIndicator}" />
                             <TextBlock x:Name="ButtonBackIndicator" Text="Back · released" Style="{StaticResource ButtonIndicator}" />
-                            <TextBlock x:Name="ButtonUpIndicator" Text="D-pad ↑ · released" Style="{StaticResource ButtonIndicator}" />
-                            <TextBlock x:Name="ButtonDownIndicator" Text="D-pad ↓ · released" Style="{StaticResource ButtonIndicator}" />
-                            <TextBlock x:Name="ButtonLeftIndicator" Text="D-pad ← · released" Style="{StaticResource ButtonIndicator}" />
-                            <TextBlock x:Name="ButtonRightIndicator" Text="D-pad → · released" Style="{StaticResource ButtonIndicator}" />
                             <TextBlock x:Name="ButtonLeftPaddleIndicator" Text="Left paddle · released" Style="{StaticResource ButtonIndicator}" />
                             <TextBlock x:Name="ButtonRightPaddleIndicator" Text="Right paddle · released" Style="{StaticResource ButtonIndicator}" />
+                            <TextBlock x:Name="ButtonLeftIndicator" Text="D-pad ← · released" Style="{StaticResource ButtonIndicator}" />
+                            <TextBlock x:Name="ButtonDownIndicator" Text="D-pad ↓ · released" Style="{StaticResource ButtonIndicator}" />
+                            <TextBlock x:Name="ButtonUpIndicator" Text="D-pad ↑ · released" Style="{StaticResource ButtonIndicator}" />
+                            <TextBlock x:Name="ButtonRightIndicator" Text="D-pad → · released" Style="{StaticResource ButtonIndicator}" />
                         </UniformGrid>
 
                         <TextBlock x:Name="RawValuesText"
