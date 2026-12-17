@@ -96,7 +96,7 @@ public partial class MainWindow : Window
 
             _controllerSession = session;
             _cancellation = new CancellationTokenSource();
-            _inputTask = _input.RunAsync(_cancellation.Token);
+            _inputTask = Task.Run(() => _input.RunAsync(_cancellation.Token));
             StartButton.Content = "Stop wheel";
             ConnectionText.Text = "Waiting for wheel";
             StatusText.Text = "Wheel engine running. Connect the Ferrari 458 Spider.";
