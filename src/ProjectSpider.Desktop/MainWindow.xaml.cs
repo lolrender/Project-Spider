@@ -19,7 +19,11 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         _input.StatusChanged += message =>
-            Dispatcher.BeginInvoke(new Action(() => StatusText.Text = message));
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (ConnectionText.Text != "Connected")
+                    StatusText.Text = message;
+            }));
 
         _input.ConnectionChanged += connected =>
         {
@@ -39,6 +43,8 @@ public partial class MainWindow : Window
                 ConnectionText.Foreground = connected
                     ? System.Windows.Media.Brushes.White
                     : System.Windows.Media.Brushes.Gray;
+                if (connected)
+                    StatusText.Text = "";
             }));
         };
 
@@ -177,16 +183,31 @@ public partial class MainWindow : Window
         var throttle = ((int)throttleAxis - short.MinValue) / 65535.0 * 100.0;
         var brake = brakeAxis / 65535.0 * 100.0;
 
-        SteeringValue.Text = steering.ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture);
+        SetValueWithRaw(SteeringValue, report.SteeringRaw,
+            steering.ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture));
         SteeringBar.Value = (steering + 1.0) * 50.0;
-        ThrottleValue.Text = $"{throttle:0.0}%";
+        SetValueWithRaw(ThrottleValue, report.ThrottleRaw, $"{throttle:0.0}%");
         ThrottleBar.Value = throttle;
-        BrakeValue.Text = $"{brake:0.0}%";
+        SetValueWithRaw(BrakeValue, report.BrakeRaw, $"{brake:0.0}%");
         BrakeBar.Value = brake;
         RawValuesText.Text =
             $"RAW  /  STEER {report.SteeringRaw}  /  THROTTLE {report.ThrottleRaw}  /  BRAKE {report.BrakeRaw}";
 
         UpdateButtonIndicators(report);
+    }
+
+    private static void SetValueWithRaw(System.Windows.Controls.TextBlock target, ushort raw, string value)
+    {
+        target.Inlines.Clear();
+        target.Inlines.Add(new System.Windows.Documents.Run($"({raw}) ")
+        {
+            Foreground = System.Windows.Media.Brushes.Gray,
+            FontSize = 10
+        });
+        target.Inlines.Add(new System.Windows.Documents.Run(value)
+        {
+            Foreground = System.Windows.Media.Brushes.White
+        });
     }
 
     private void UpdateButtonIndicators(WheelReport report)
