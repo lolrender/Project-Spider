@@ -18,7 +18,7 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         _input.StatusChanged += message =>
-            Dispatcher.BeginInvoke(() => StatusText.Text = message);
+            Dispatcher.BeginInvoke(new Action(() => StatusText.Text = message));
 
         _input.ConnectionChanged += connected =>
         {
