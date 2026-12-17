@@ -14,6 +14,7 @@
     </Reference>
     <Compile Include="../../src/ProjectSpider/GipProtocol.cs" Link="GipProtocol.cs" />
     <Compile Include="../../src/ProjectSpider/WheelReport.cs" Link="WheelReport.cs" />
+    <Compile Include="../../src/ProjectSpider/WheelCalibration.cs" Link="WheelCalibration.cs" />
     <Compile Include="../../src/ProjectSpider/HidWheelReportEncoder.cs" Link="HidWheelReportEncoder.cs" />
     <Compile Include="../../src/ProjectSpider/HidMaestroWheelOutput.cs" Link="HidMaestroWheelOutput.cs" />
     <Compile Include="../../src/ProjectSpider/HidMaestroControllerSession.cs" Link="HidMaestroControllerSession.cs" />
