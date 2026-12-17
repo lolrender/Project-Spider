@@ -61,11 +61,15 @@ public static class HidWheelReportEncoder
         var throttle = ScalePedal(
             report.ThrottleRaw,
             calibration.ThrottleMinimum,
-            calibration.ThrottleMaximum);
+            calibration.ThrottleMaximum,
+            calibration.ThrottleDeadzone,
+            calibration.ThrottleCurve);
         var brake = ScaleUnsignedPedal(
             report.BrakeRaw,
             calibration.BrakeMinimum,
-            calibration.BrakeMaximum);
+            calibration.BrakeMaximum,
+            calibration.BrakeDeadzone,
+            calibration.BrakeCurve);
 
         BinaryPrimitives.WriteInt16LittleEndian(destination.Slice(0, 2), steering);
         BinaryPrimitives.WriteInt16LittleEndian(destination.Slice(2, 2), throttle);
@@ -93,12 +97,14 @@ public static class HidWheelReportEncoder
             return 0;
 
         if (calibration.SteeringDeadzone > 0)
-        {
-            normalized = Math.CopySign(
-                (magnitude - calibration.SteeringDeadzone) /
-                (1.0 - calibration.SteeringDeadzone),
-                normalized);
-        }
+            magnitude = (magnitude - calibration.SteeringDeadzone) /
+                        (1.0 - calibration.SteeringDeadzone);
+
+        magnitude = Math.Clamp(magnitude * calibration.SteeringSensitivity, 0.0, 1.0);
+        magnitude = Math.Pow(magnitude, calibration.SteeringResponseCurve);
+        normalized = Math.CopySign(magnitude, normalized);
+        if (calibration.InvertSteering)
+            normalized = -normalized;
 
         var scale = normalized < 0 ? 32768.0 : 32767.0;
         return (short)Math.Clamp(
@@ -107,19 +113,29 @@ public static class HidWheelReportEncoder
             short.MaxValue);
     }
 
-    private static short ScalePedal(ushort raw, ushort minimum, ushort maximum)
+    private static short ScalePedal(
+        ushort raw, ushort minimum, ushort maximum, double deadzone, double curve)
     {
-        var unsigned = ScaleUnsignedPedal(raw, minimum, maximum);
+        var unsigned = ScaleUnsignedPedal(raw, minimum, maximum, deadzone, curve);
         return (short)((int)unsigned - 32768);
     }
 
-    private static ushort ScaleUnsignedPedal(ushort raw, ushort minimum, ushort maximum)
+    private static ushort ScaleUnsignedPedal(
+        ushort raw, ushort minimum, ushort maximum, double deadzone = 0, double curve = 1)
     {
         var clamped = Math.Clamp((int)raw, (int)minimum, (int)maximum);
-        var range = (uint)(maximum - minimum);
-        var offset = (uint)(clamped - minimum);
+        var range = (double)(maximum - minimum);
+        var normalized = (clamped - minimum) / range;
 
-        return (ushort)((offset * (uint)ushort.MaxValue + range / 2u) / range);
+        if (normalized <= deadzone)
+            normalized = 0;
+        else if (deadzone > 0)
+            normalized = (normalized - deadzone) / (1.0 - deadzone);
+
+        normalized = Math.Pow(Math.Clamp(normalized, 0.0, 1.0), curve);
+        return (ushort)Math.Clamp(
+            (int)Math.Round(normalized * ushort.MaxValue, MidpointRounding.AwayFromZero),
+            0, ushort.MaxValue);
     }
 
     private static byte EncodeButtons(WheelReport report)
