@@ -37,8 +37,8 @@ public partial class MainWindow : Window
             {
                 ConnectionText.Text = connected ? "Connected" : "Waiting for wheel";
                 ConnectionText.Foreground = connected
-                    ? System.Windows.Media.Brushes.LightGreen
-                    : System.Windows.Media.Brushes.Orange;
+                    ? System.Windows.Media.Brushes.White
+                    : System.Windows.Media.Brushes.Gray;
             }));
         };
 
@@ -184,7 +184,7 @@ public partial class MainWindow : Window
         BrakeValue.Text = $"{brake:0.0}%";
         BrakeBar.Value = brake;
         RawValuesText.Text =
-            $"Raw: steering {report.SteeringRaw} · throttle {report.ThrottleRaw} · brake {report.BrakeRaw}";
+            $"RAW  /  STEER {report.SteeringRaw}  /  THROTTLE {report.ThrottleRaw}  /  BRAKE {report.BrakeRaw}";
 
         UpdateButtonIndicators(report);
     }
@@ -209,7 +209,7 @@ public partial class MainWindow : Window
     {
         indicator.Text = $"{name} · {(pressed ? "PRESSED" : "released")}";
         indicator.Foreground = pressed
-            ? System.Windows.Media.Brushes.LightGreen
+            ? System.Windows.Media.Brushes.White
             : System.Windows.Media.Brushes.Gray;
     }
 
