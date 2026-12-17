@@ -185,6 +185,32 @@ public partial class MainWindow : Window
         BrakeBar.Value = brake;
         RawValuesText.Text =
             $"Raw: steering {report.SteeringRaw} · throttle {report.ThrottleRaw} · brake {report.BrakeRaw}";
+
+        UpdateButtonIndicators(report);
+    }
+
+    private void UpdateButtonIndicators(WheelReport report)
+    {
+        SetButtonIndicator(ButtonAIndicator, "A", report.A);
+        SetButtonIndicator(ButtonBIndicator, "B", report.B);
+        SetButtonIndicator(ButtonXIndicator, "X", report.X);
+        SetButtonIndicator(ButtonYIndicator, "Y", report.Y);
+        SetButtonIndicator(ButtonStartIndicator, "Start", report.Start);
+        SetButtonIndicator(ButtonBackIndicator, "Back", report.Back);
+        SetButtonIndicator(ButtonUpIndicator, "D-pad ↑", report.Up);
+        SetButtonIndicator(ButtonDownIndicator, "D-pad ↓", report.Down);
+        SetButtonIndicator(ButtonLeftIndicator, "D-pad ←", report.Left);
+        SetButtonIndicator(ButtonRightIndicator, "D-pad →", report.Right);
+        SetButtonIndicator(ButtonLeftPaddleIndicator, "Left paddle", report.LeftPaddle);
+        SetButtonIndicator(ButtonRightPaddleIndicator, "Right paddle", report.RightPaddle);
+    }
+
+    private static void SetButtonIndicator(System.Windows.Controls.TextBlock indicator, string name, bool pressed)
+    {
+        indicator.Text = $"{name} · {(pressed ? "PRESSED" : "released")}";
+        indicator.Foreground = pressed
+            ? System.Windows.Media.Brushes.LightGreen
+            : System.Windows.Media.Brushes.Gray;
     }
 
     private void SetCalibrationControlsEnabled(bool enabled)
