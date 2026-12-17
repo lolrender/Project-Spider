@@ -74,16 +74,52 @@ Console.WriteLine(profileMatches
     ? "PASS: descriptor matches the eight-byte wheel report layout."
     : "FAIL: descriptor did not match the expected wheel layout.");
 
+var inputParserPassed = RunInputParserChecks();
 var encoderChecksPassed = RunEncoderChecks();
 var outputBoundaryPassed = RunOutputBoundaryCheck();
 var lifecyclePassed = RunLifecycleCheck();
 
 Console.WriteLine();
-Console.WriteLine(profileMatches && encoderChecksPassed && outputBoundaryPassed && lifecyclePassed
-    ? "PASS: descriptor, encoder, output-boundary, and lifecycle checks passed."
-    : "FAIL: one or more descriptor, encoder, output-boundary, or lifecycle checks failed.");
+Console.WriteLine(profileMatches && inputParserPassed && encoderChecksPassed && outputBoundaryPassed && lifecyclePassed
+    ? "PASS: descriptor, input parser, encoder, output-boundary, and lifecycle checks passed."
+    : "FAIL: one or more descriptor, input parser, encoder, output-boundary, or lifecycle checks failed.");
 
-return profileMatches && encoderChecksPassed && outputBoundaryPassed && lifecyclePassed ? 0 : 1;
+return profileMatches && inputParserPassed && encoderChecksPassed && outputBoundaryPassed && lifecyclePassed ? 0 : 1;
+
+static bool RunInputParserChecks()
+{
+    byte[] validPacket =
+    [
+        GipProtocol.Input, 0x00, 0x00, 0x00,
+        0xFC, 0x30,
+        0x00, 0x80,
+        0xFF, 0x03,
+        0xFF, 0x03
+    ];
+
+    var validPassed =
+        WheelReport.TryParse(validPacket, out var parsed) &&
+        parsed is not null &&
+        parsed.SteeringRaw == WheelReport.SteeringCenter &&
+        parsed.ThrottleRaw == WheelReport.PedalMaximum &&
+        parsed.BrakeRaw == WheelReport.PedalMaximum &&
+        parsed.ButtonBitsA == 0xFC &&
+        parsed.ButtonBitsB == 0x30;
+
+    var shortPacketRejected =
+        !WheelReport.TryParse(validPacket.AsSpan(0, WheelReport.MinimumPacketLength - 1), out _);
+
+    var wrongCommandPacket = validPacket.ToArray();
+    wrongCommandPacket[0] = GipProtocol.Announce;
+    var wrongCommandRejected = !WheelReport.TryParse(wrongCommandPacket, out _);
+
+    Console.WriteLine("Input parser checks:");
+    Console.WriteLine($"  {(validPassed ? "PASS" : "FAIL")}: valid GIP input packet is decoded correctly");
+    Console.WriteLine($"  {(shortPacketRejected ? "PASS" : "FAIL")}: undersized input packet is rejected");
+    Console.WriteLine($"  {(wrongCommandRejected ? "PASS" : "FAIL")}: non-input GIP packet is rejected");
+
+    return validPassed && shortPacketRejected && wrongCommandRejected;
+}
 
 static bool RunEncoderChecks()
 {
