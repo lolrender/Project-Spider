@@ -76,13 +76,14 @@ Console.WriteLine(profileMatches
 
 var inputParserPassed = RunInputParserChecks();
 var encoderChecksPassed = RunEncoderChecks();
+var calibrationChecksPassed = RunCalibrationChecks();
 var outputBoundaryPassed = RunOutputBoundaryCheck();
 var lifecyclePassed = RunLifecycleCheck();
 
 Console.WriteLine();
-Console.WriteLine(profileMatches && inputParserPassed && encoderChecksPassed && outputBoundaryPassed && lifecyclePassed
-    ? "PASS: descriptor, input parser, encoder, output-boundary, and lifecycle checks passed."
-    : "FAIL: one or more descriptor, input parser, encoder, output-boundary, or lifecycle checks failed.");
+Console.WriteLine(profileMatches && inputParserPassed && encoderChecksPassed && calibrationChecksPassed && outputBoundaryPassed && lifecyclePassed
+    ? "PASS: descriptor, parser, encoder, calibration, output-boundary, and lifecycle checks passed."
+    : "FAIL: one or more descriptor, parser, encoder, calibration, output-boundary, or lifecycle checks failed.");
 
 return profileMatches && inputParserPassed && encoderChecksPassed && outputBoundaryPassed && lifecyclePassed ? 0 : 1;
 
@@ -181,6 +182,55 @@ static bool RunEncoderChecks()
 
     Console.WriteLine($"Encoder checks passed: {passed}/{checks.Length}");
     return passed == checks.Length;
+}
+
+
+static bool RunCalibrationChecks()
+{
+    var defaultCalibration = WheelCalibration.Default;
+    var sample = new WheelReport(0x9234, 512, 256, 0x00, 0x00);
+    var defaultMatchesLegacy = HidWheelReportEncoder.Encode(sample)
+        .SequenceEqual(HidWheelReportEncoder.Encode(sample, defaultCalibration));
+
+    var custom = new WheelCalibration(
+        steeringMinimum: 10000,
+        steeringCenter: 30000,
+        steeringMaximum: 50000,
+        steeringDeadzone: 0.1,
+        throttleMinimum: 100,
+        throttleMaximum: 900,
+        brakeMinimum: 50,
+        brakeMaximum: 950);
+
+    var customEndpoints = Convert.ToHexString(HidWheelReportEncoder.Encode(
+        new WheelReport(50000, 100, 950, 0, 0), custom)) == "ff7f0080ff7f0008";
+
+    var deadzoneBoundary = Convert.ToHexString(HidWheelReportEncoder.Encode(
+        new WheelReport(32000, 100, 50, 0, 0), custom)) == "00000080 00800008".Replace(" ", "");
+
+    var deadzoneRescales = Convert.ToHexString(HidWheelReportEncoder.Encode(
+        new WheelReport(34000, 500, 950, 0, 0), custom)) == "390e0000ff7f0008";
+
+    var invalidRangeRejected = false;
+    try
+    {
+        _ = new WheelCalibration(steeringMinimum: 30000, steeringCenter: 30000);
+    }
+    catch (ArgumentOutOfRangeException)
+    {
+        invalidRangeRejected = true;
+    }
+
+    Console.WriteLine();
+    Console.WriteLine("Calibration checks:");
+    Console.WriteLine($"  {(defaultMatchesLegacy ? "PASS" : "FAIL")}: default calibration preserves existing encoder output");
+    Console.WriteLine($"  {(customEndpoints ? "PASS" : "FAIL")}: custom steering and pedal endpoints map to full range");
+    Console.WriteLine($"  {(deadzoneBoundary ? "PASS" : "FAIL")}: steering deadzone centers small input values");
+    Console.WriteLine($"  {(deadzoneRescales ? "PASS" : "FAIL")}: steering input outside deadzone is rescaled smoothly");
+    Console.WriteLine($"  {(invalidRangeRejected ? "PASS" : "FAIL")}: invalid calibration ranges are rejected");
+
+    return defaultMatchesLegacy && customEndpoints && deadzoneBoundary &&
+           deadzoneRescales && invalidRangeRejected;
 }
 
 
