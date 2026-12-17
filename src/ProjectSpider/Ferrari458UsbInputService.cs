@@ -80,10 +80,8 @@ public sealed class Ferrari458UsbInputService
                         }
 
                         WheelReport? firstReport = null;
-                        var firstPacketSpan = firstPacket.AsSpan(
-                            0, Math.Clamp(firstPacketLength, 0, firstPacket.Length));
-
-                        if (GipProtocol.IsAnnounce(firstPacketSpan))
+                        if (GipProtocol.IsAnnounce(firstPacket.AsSpan(
+                            0, Math.Clamp(firstPacketLength, 0, firstPacket.Length))))
                         {
                             var deviceId = (byte)(firstPacket[1] & 0x0F);
                             NotifyStatus($"GIP announce received (device ID {deviceId}). Sending startup handshake...");
@@ -108,7 +106,9 @@ public sealed class Ferrari458UsbInputService
 
                             NotifyStatus("Handshake sent. Waiting for input frames...");
                         }
-                        else if (WheelReport.TryParse(firstPacketSpan, out firstReport))
+                        else if (WheelReport.TryParse(
+                            firstPacket.AsSpan(0, Math.Clamp(firstPacketLength, 0, firstPacket.Length)),
+                            out firstReport))
                         {
                             NotifyStatus("Wheel is already streaming GIP input. Skipping the startup handshake.");
                         }
@@ -116,7 +116,8 @@ public sealed class Ferrari458UsbInputService
                         {
                             NotifyStatus(
                                 $"Unexpected GIP packet ({firstPacketLength} bytes): " +
-                                Convert.ToHexString(firstPacketSpan));
+                                Convert.ToHexString(firstPacket.AsSpan(
+                                    0, Math.Clamp(firstPacketLength, 0, firstPacket.Length))));
                             NotifyStatus("Reconnecting in a moment...");
                             await Task.Delay(1500, cancellationToken);
                             continue;
@@ -154,8 +155,14 @@ public sealed class Ferrari458UsbInputService
                     {
                         // Notify the host before closing USB so it can neutralize
                         // any downstream virtual controller.
-                        ConnectionChanged?.Invoke(false);
-                        wheel.Close();
+                        try
+                        {
+                            ConnectionChanged?.Invoke(false);
+                        }
+                        finally
+                        {
+                            wheel.Close();
+                        }
                     }
                 }
                 finally
