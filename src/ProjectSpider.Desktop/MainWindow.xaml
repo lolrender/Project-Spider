@@ -1,10 +1,10 @@
 <Window x:Class="ProjectSpider.Desktop.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Project Spider" Height="860" Width="1180"
+        Title="Project Spider" Height="850" Width="1180"
         MinHeight="760" MinWidth="1020"
         Background="{StaticResource WindowBrush}"
-        Foreground="#EEEEEE"
+        Foreground="{StaticResource InkBrush}"
         WindowStartupLocation="CenterScreen">
     <Grid Margin="24">
         <Grid.RowDefinitions>
@@ -21,12 +21,12 @@
             <StackPanel>
                 <TextBlock Text="PROJECT SPIDER" FontSize="11" FontWeight="SemiBold"
                            Foreground="{StaticResource MutedBrush}" />
-                <TextBlock Text="Ferrari 458 Spider" FontSize="26"
-                           FontWeight="SemiBold" Margin="0,5,0,3" />
-                <TextBlock Text="USB input  /  virtual HID output"
-                           FontSize="13" Foreground="{StaticResource MutedBrush}" />
+                <TextBlock Text="Ferrari 458 Spider" FontSize="25"
+                           FontWeight="SemiBold" Margin="0,4,0,2" />
+                <TextBlock Text="ASSETTO CORSA  /  NO HESI"
+                           FontSize="11" Foreground="{StaticResource MutedBrush}" />
             </StackPanel>
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" MinWidth="150">
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" MinWidth="164">
                 <TextBlock Text="DEVICE STATUS" Style="{StaticResource SectionLabel}" />
                 <TextBlock x:Name="ConnectionText" Text="Not connected"
                            FontSize="14" Margin="0,5,0,0" />
@@ -35,51 +35,54 @@
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.25*" />
-                <ColumnDefinition Width="20" />
-                <ColumnDefinition Width="0.95*" />
+                <ColumnDefinition Width="1.3*" />
+                <ColumnDefinition Width="24" />
+                <ColumnDefinition Width="0.9*" />
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0">
-                <Grid Margin="0,0,0,10">
+                <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="LIVE INPUT" Style="{StaticResource SectionLabel}" />
+                        <TextBlock Text="LIVE TELEMETRY" Style="{StaticResource SectionLabel}" />
                         <TextBlock x:Name="StatusText"
-                                   Text="Ready. Start the engine to detect your wheel."
+                                   Text="Ready. Start the wheel to begin."
                                    FontSize="13" Foreground="{StaticResource MutedBrush}"
-                                   Margin="0,5,0,0" TextWrapping="Wrap" />
+                                   Margin="0,5,16,0" TextWrapping="Wrap" />
                     </StackPanel>
                     <Button x:Name="StartButton" Grid.Column="1" Content="Start wheel"
-                            MinWidth="132" HorizontalAlignment="Right"
-                            Click="StartButton_Click" />
+                            MinWidth="136" Click="StartButton_Click" />
                 </Grid>
 
                 <Border Background="{StaticResource PanelBrush}"
                         BorderBrush="{StaticResource PanelBorderBrush}"
-                        BorderThickness="1" CornerRadius="8" Padding="18">
+                        BorderThickness="1" CornerRadius="7" Padding="20">
                     <StackPanel>
-                        <Grid Margin="0,0,0,9">
-                            <TextBlock Text="Steering" FontWeight="SemiBold" />
-                            <TextBlock x:Name="SteeringValue" Text="0.000"
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="STEERING ANGLE" Style="{StaticResource SectionLabel}" />
+                            <TextBlock x:Name="SteeringValue" Text="+0.000"
                                        Style="{StaticResource DataText}"
                                        HorizontalAlignment="Right" />
                         </Grid>
-                        <ProgressBar x:Name="SteeringBar" Minimum="0" Maximum="100"
-                                     Value="50" Height="11" />
-                        <Grid Margin="0,7,0,18">
-                            <TextBlock Text="LEFT" Style="{StaticResource SectionLabel}" FontSize="9" />
+                        <Grid Height="18">
+                            <ProgressBar x:Name="SteeringBar" Minimum="0" Maximum="100"
+                                         Value="50" Height="10" VerticalAlignment="Center" />
+                            <Border Width="2" Height="18" Background="#EEEEEE"
+                                    HorizontalAlignment="Center" />
+                        </Grid>
+                        <Grid Margin="0,7,0,20">
+                            <TextBlock Text="LEFT LOCK" Style="{StaticResource SectionLabel}" FontSize="9" />
                             <TextBlock Text="CENTER" Style="{StaticResource SectionLabel}"
                                        FontSize="9" HorizontalAlignment="Center" />
-                            <TextBlock Text="RIGHT" Style="{StaticResource SectionLabel}"
+                            <TextBlock Text="RIGHT LOCK" Style="{StaticResource SectionLabel}"
                                        FontSize="9" HorizontalAlignment="Right" />
                         </Grid>
 
                         <Grid Margin="0,0,0,8">
-                            <TextBlock Text="Throttle" FontWeight="SemiBold" />
+                            <TextBlock Text="THROTTLE" Style="{StaticResource SectionLabel}" />
                             <TextBlock x:Name="ThrottleValue" Text="0.0%"
                                        Style="{StaticResource DataText}"
                                        HorizontalAlignment="Right" />
@@ -87,78 +90,70 @@
                         <ProgressBar x:Name="ThrottleBar" Minimum="0" Maximum="100" Value="0" />
 
                         <Grid Margin="0,18,0,8">
-                            <TextBlock Text="Brake" FontWeight="SemiBold" />
+                            <TextBlock Text="BRAKE" Style="{StaticResource SectionLabel}" />
                             <TextBlock x:Name="BrakeValue" Text="0.0%"
                                        Style="{StaticResource DataText}"
                                        HorizontalAlignment="Right" />
                         </Grid>
                         <ProgressBar x:Name="BrakeBar" Minimum="0" Maximum="100" Value="0" />
+
                         <TextBlock x:Name="RawValuesText"
-                                   Text="Raw: steering 32768 / throttle 0 / brake 0"
-                                   FontFamily="Consolas" FontSize="11"
+                                   Text="RAW  /  STEER 32768  /  THROTTLE 0  /  BRAKE 0"
+                                   FontFamily="Consolas" FontSize="10"
                                    Foreground="{StaticResource MutedBrush}"
                                    Margin="0,16,0,0" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
 
-                <Border Background="{StaticResource PanelBrush}"
-                        BorderBrush="{StaticResource PanelBorderBrush}"
-                        BorderThickness="1" CornerRadius="8" Padding="14"
-                        Margin="0,14,0,0">
-                    <StackPanel>
-                        <Grid Margin="0,0,0,8">
-                            <TextBlock Text="WHEEL BUTTONS" Style="{StaticResource SectionLabel}" />
-                            <TextBlock Text="LIVE" HorizontalAlignment="Right"
-                                       FontSize="10" FontWeight="SemiBold"
-                                       Foreground="#EEEEEE" />
-                        </Grid>
-                        <UniformGrid Columns="4">
-                            <TextBlock x:Name="ButtonAIndicator" Text="A · released" Style="{StaticResource ButtonIndicator}" />
-                            <TextBlock x:Name="ButtonBIndicator" Text="B · released" Style="{StaticResource ButtonIndicator}" />
-                            <TextBlock x:Name="ButtonXIndicator" Text="X · released" Style="{StaticResource ButtonIndicator}" />
-                            <TextBlock x:Name="ButtonYIndicator" Text="Y · released" Style="{StaticResource ButtonIndicator}" />
-                            <TextBlock x:Name="ButtonStartIndicator" Text="Start · released" Style="{StaticResource ButtonIndicator}" />
-                            <TextBlock x:Name="ButtonBackIndicator" Text="Back · released" Style="{StaticResource ButtonIndicator}" />
-                            <TextBlock x:Name="ButtonUpIndicator" Text="D-pad ↑ · released" Style="{StaticResource ButtonIndicator}" />
-                            <TextBlock x:Name="ButtonDownIndicator" Text="D-pad ↓ · released" Style="{StaticResource ButtonIndicator}" />
-                            <TextBlock x:Name="ButtonLeftIndicator" Text="D-pad ← · released" Style="{StaticResource ButtonIndicator}" />
-                            <TextBlock x:Name="ButtonRightIndicator" Text="D-pad → · released" Style="{StaticResource ButtonIndicator}" />
-                            <TextBlock x:Name="ButtonLeftPaddleIndicator" Text="Left paddle · released" Style="{StaticResource ButtonIndicator}" />
-                            <TextBlock x:Name="ButtonRightPaddleIndicator" Text="Right paddle · released" Style="{StaticResource ButtonIndicator}" />
-                        </UniformGrid>
-                    </StackPanel>
-                </Border>
+                <Grid Margin="0,18,0,8">
+                    <TextBlock Text="WHEEL SWITCHES" Style="{StaticResource SectionLabel}" />
+                    <TextBlock Text="12 INPUTS" HorizontalAlignment="Right"
+                               FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                </Grid>
+                <UniformGrid Columns="4">
+                    <TextBlock x:Name="ButtonAIndicator" Text="A · released" Style="{StaticResource ButtonIndicator}" />
+                    <TextBlock x:Name="ButtonBIndicator" Text="B · released" Style="{StaticResource ButtonIndicator}" />
+                    <TextBlock x:Name="ButtonXIndicator" Text="X · released" Style="{StaticResource ButtonIndicator}" />
+                    <TextBlock x:Name="ButtonYIndicator" Text="Y · released" Style="{StaticResource ButtonIndicator}" />
+                    <TextBlock x:Name="ButtonStartIndicator" Text="Start · released" Style="{StaticResource ButtonIndicator}" />
+                    <TextBlock x:Name="ButtonBackIndicator" Text="Back · released" Style="{StaticResource ButtonIndicator}" />
+                    <TextBlock x:Name="ButtonUpIndicator" Text="D-pad ↑ · released" Style="{StaticResource ButtonIndicator}" />
+                    <TextBlock x:Name="ButtonDownIndicator" Text="D-pad ↓ · released" Style="{StaticResource ButtonIndicator}" />
+                    <TextBlock x:Name="ButtonLeftIndicator" Text="D-pad ← · released" Style="{StaticResource ButtonIndicator}" />
+                    <TextBlock x:Name="ButtonRightIndicator" Text="D-pad → · released" Style="{StaticResource ButtonIndicator}" />
+                    <TextBlock x:Name="ButtonLeftPaddleIndicator" Text="Left paddle · released" Style="{StaticResource ButtonIndicator}" />
+                    <TextBlock x:Name="ButtonRightPaddleIndicator" Text="Right paddle · released" Style="{StaticResource ButtonIndicator}" />
+                </UniformGrid>
             </StackPanel>
 
             <StackPanel Grid.Column="2">
-                <TextBlock Text="CALIBRATION" Style="{StaticResource SectionLabel}"
-                           Margin="0,0,0,10" />
+                <TextBlock Text="INPUT CALIBRATION" Style="{StaticResource SectionLabel}"
+                           Margin="0,0,0,12" />
                 <Border Background="{StaticResource PanelBrush}"
                         BorderBrush="{StaticResource PanelBorderBrush}"
-                        BorderThickness="1" CornerRadius="8" Padding="16">
+                        BorderThickness="1" CornerRadius="7" Padding="16">
                     <StackPanel>
-                        <TextBlock Text="Steering raw range" FontWeight="SemiBold"
+                        <TextBlock Text="STEERING RANGE" FontWeight="SemiBold"
                                    Margin="0,0,0,8" />
                         <WrapPanel>
                             <StackPanel><TextBlock Text="Minimum" Foreground="{StaticResource MutedBrush}" FontSize="11" /><TextBox x:Name="SteeringMinBox" Text="0" /></StackPanel>
                             <StackPanel><TextBlock Text="Center" Foreground="{StaticResource MutedBrush}" FontSize="11" /><TextBox x:Name="SteeringCenterBox" Text="32768" /></StackPanel>
                             <StackPanel><TextBlock Text="Maximum" Foreground="{StaticResource MutedBrush}" FontSize="11" /><TextBox x:Name="SteeringMaxBox" Text="65535" /></StackPanel>
                         </WrapPanel>
-                        <TextBlock Text="Deadzone (0 to less than 1)"
-                                   Foreground="{StaticResource MutedBrush}" FontSize="11" />
-                        <TextBox x:Name="DeadzoneBox" Text="0" Width="110"
+                        <TextBlock Text="Deadzone" Foreground="{StaticResource MutedBrush}" FontSize="11" />
+                        <TextBox x:Name="DeadzoneBox" Text="0" Width="112"
                                  HorizontalAlignment="Left" />
                         <Separator Background="{StaticResource PanelBorderBrush}" Margin="0,4,0,14" />
 
-                        <TextBlock Text="Throttle raw range" FontWeight="SemiBold"
+                        <TextBlock Text="THROTTLE RANGE" FontWeight="SemiBold"
                                    Margin="0,0,0,8" />
                         <WrapPanel>
                             <StackPanel><TextBlock Text="Minimum" Foreground="{StaticResource MutedBrush}" FontSize="11" /><TextBox x:Name="ThrottleMinBox" Text="0" /></StackPanel>
                             <StackPanel><TextBlock Text="Maximum" Foreground="{StaticResource MutedBrush}" FontSize="11" /><TextBox x:Name="ThrottleMaxBox" Text="1023" /></StackPanel>
                         </WrapPanel>
 
-                        <TextBlock Text="Brake raw range" FontWeight="SemiBold"
-                                   Margin="0,2,0,8" />
+                        <TextBlock Text="BRAKE RANGE" FontWeight="SemiBold"
+                                   Margin="0,4,0,8" />
                         <WrapPanel>
                             <StackPanel><TextBlock Text="Minimum" Foreground="{StaticResource MutedBrush}" FontSize="11" /><TextBox x:Name="BrakeMinBox" Text="0" /></StackPanel>
                             <StackPanel><TextBlock Text="Maximum" Foreground="{StaticResource MutedBrush}" FontSize="11" /><TextBox x:Name="BrakeMaxBox" Text="1023" /></StackPanel>
@@ -168,7 +163,7 @@
                                 Style="{StaticResource SecondaryButton}"
                                 HorizontalAlignment="Stretch" Margin="0,8,0,0"
                                 Click="ApplyCalibrationButton_Click" />
-                        <TextBlock Text="Changes take effect the next time the wheel engine starts."
+                        <TextBlock Text="New values apply after restarting the wheel."
                                    FontSize="11" Foreground="{StaticResource MutedBrush}"
                                    TextWrapping="Wrap" Margin="0,10,0,0" />
                     </StackPanel>
@@ -177,7 +172,7 @@
         </Grid>
 
         <TextBlock Grid.Row="2" x:Name="FooterText"
-                   Text="Development build  /  HID identity FFFF:0001  /  Close WheelBridge before starting"
+                   Text="PROJECT SPIDER  /  DEVELOPMENT BUILD  /  HID FFFF:0001"
                    FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,16,0,0" />
     </Grid>
 </Window>
