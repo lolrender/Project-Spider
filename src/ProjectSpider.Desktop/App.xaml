@@ -3,35 +3,95 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <SolidColorBrush x:Key="WindowBrush" Color="#101318" />
-        <SolidColorBrush x:Key="PanelBrush" Color="#191F27" />
-        <SolidColorBrush x:Key="PanelBorderBrush" Color="#2A3441" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#69A7FF" />
-        <SolidColorBrush x:Key="MutedBrush" Color="#9AA8B8" />
+        <SolidColorBrush x:Key="WindowBrush" Color="#0D0E11" />
+        <SolidColorBrush x:Key="PanelBrush" Color="#17191E" />
+        <SolidColorBrush x:Key="PanelAltBrush" Color="#1D2027" />
+        <SolidColorBrush x:Key="PanelBorderBrush" Color="#30323A" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#E0444E" />
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#F05A64" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#9296A1" />
+        <SolidColorBrush x:Key="InputBrush" Color="#111318" />
+        <SolidColorBrush x:Key="TrackBrush" Color="#30323A" />
+
         <Style TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#EAF0F7" />
+            <Setter Property="Foreground" Value="#F0F0F2" />
             <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
         </Style>
+
         <Style TargetType="TextBox">
-            <Setter Property="Background" Value="#10151C" />
-            <Setter Property="Foreground" Value="#F2F6FC" />
-            <Setter Property="BorderBrush" Value="#344252" />
-            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Background" Value="{StaticResource InputBrush}" />
+            <Setter Property="Foreground" Value="#F4F4F5" />
+            <Setter Property="BorderBrush" Value="#3A3D46" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="9,7" />
             <Setter Property="Margin" Value="0,5,10,10" />
             <Setter Property="MinWidth" Value="86" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
+
         <Style TargetType="Button">
-            <Setter Property="Background" Value="#26384D" />
-            <Setter Property="Foreground" Value="#F4F7FB" />
-            <Setter Property="BorderBrush" Value="#405A78" />
-            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="17,10" />
+            <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background"
+                                        Value="{StaticResource AccentHoverBrush}" />
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush"
+                                        Value="{StaticResource AccentHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.82" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.42" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
+
         <Style TargetType="ProgressBar">
-            <Setter Property="Height" Value="12" />
-            <Setter Property="Foreground" Value="#69A7FF" />
-            <Setter Property="Background" Value="#303A47" />
+            <Setter Property="Height" Value="10" />
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="CharacterSpacing" Value="90" />
+        </Style>
+
+        <Style x:Key="ButtonIndicator" TargetType="TextBlock">
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="Padding" Value="9,8" />
+            <Setter Property="Background" Value="#22252C" />
+            <Setter Property="Foreground" Value="#A8ABB4" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
     </Application.Resources>
 </Application>
