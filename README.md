@@ -40,14 +40,14 @@ Press Ctrl+C to stop.
 
 - `src/ProjectSpider/GipProtocol.cs`: GIP commands and startup handshake.
 - `src/ProjectSpider/WheelReport.cs`: independent parsing of wheel input frames.
-- `src/ProjectSpider/Program.cs`: USB discovery, GIP session, diagnostic display, and opt-in gated output forwarding.
+- `src/ProjectSpider/Program.cs`: console host, diagnostic display, and opt-in gated output forwarding.\n- `src/ProjectSpider/Ferrari458UsbInputService.cs`: reusable USB discovery, GIP startup, reconnect loop, and physical input events; it has no console or virtual-output dependency.
 - `src/ProjectSpider/HidMaestroVirtualWheelFactory.cs`: development HID profile, administrator check, explicit confirmation, backend preflight, conditional driver installation, and virtual-controller creation.
 - `src/ProjectSpider/HidMaestroWheelDescriptor.cs`: the single shared HID descriptor definition used by both runtime creation and the offline descriptor probe.
 - `src/ProjectSpider/HidWheelReportEncoder.cs`: converts physical input into the eight-byte HID wheel report.
 - `src/ProjectSpider/HidMaestroWheelOutput.cs`: submits encoded reports and a neutral all-controls-released report to an already-created HIDMaestro controller; it does not create or install one.
 - `src/ProjectSpider/HidMaestroControllerSession.cs`: serializes report forwarding, physical disconnect/reconnect transitions, neutralization, and owning-context disposal.
 
-The input layer is deliberately separate from virtual output. The working HID descriptor, report encoder, and controller lifecycle are compatibility-critical and should remain covered by offline checks as the application is refactored. The next engineering milestones are to separate the USB input runtime from the console entry point, add a native Windows desktop UI, and then add profiles, calibration, packaging, and update support. A true custom HID/VHF driver remains a separate, more involved option.
+The input layer is deliberately separate from virtual output. The working HID descriptor, report encoder, and controller lifecycle are compatibility-critical and should remain covered by offline checks as the application is refactored. The USB input runtime is now separated from the console entry point and can be hosted by a future desktop UI. Next milestones are to validate the refactor on the development machine, add a native Windows desktop UI, and then add profiles, calibration, packaging, and update support. A true custom HID/VHF driver remains a separate, more involved option.
 
 ## Protocol notes and attribution
 
