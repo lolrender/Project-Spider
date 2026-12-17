@@ -6,9 +6,11 @@ The goal is to turn the wheel into a proper PC racing-wheel input device with in
 
 ## Current development status
 
-The current prototype reads raw USB/GIP input and includes a HIDMaestro wheel-output adapter, a testable controller-lifecycle session, and an explicitly gated virtual-controller startup path. Offline tests cover the descriptor, eight-byte report encoder, report forwarding, disconnect neutralization, reconnect behavior, and orderly disposal.
+The current Windows prototype reads raw USB/GIP input and exposes the wheel through a HIDMaestro virtual controller. The Ferrari 458 Spider has been tested successfully on the development machine: steering, throttle, brake, and physical wheel buttons work in Windows, Content Manager/Assetto Corsa, and a No Hesi session.
 
-**Not verified yet:** live virtual-controller creation on this machine, Windows DirectInput/Assetto Corsa recognition, calibration UI, profiles, installer, and production-ready plug-and-play behavior.
+Offline checks cover the HID descriptor probe, eight-byte report encoder, report forwarding, disconnect neutralization, reconnect behavior, and orderly disposal.
+
+**Still in development:** a polished desktop UI, automatic device setup, configurable profiles, calibration tools, installer/update flow, and production-ready plug-and-play behavior. The current console application and development HID identity are not a public release.
 
 ## Requirements for the first prototype
 
@@ -44,7 +46,7 @@ Press Ctrl+C to stop.
 - `src/ProjectSpider/HidMaestroWheelOutput.cs`: submits encoded reports and a neutral all-controls-released report to an already-created HIDMaestro controller; it does not create or install one.
 - `src/ProjectSpider/HidMaestroControllerSession.cs`: serializes report forwarding, physical disconnect/reconnect transitions, neutralization, and owning-context disposal.
 
-The input layer is deliberately separate from output. The next engineering milestone is a wheel-oriented virtual output backend, beginning with a testable DirectInput-compatible path. A true custom HID/VHF driver remains a separate, more involved option.
+The input layer is deliberately separate from virtual output. The working HID descriptor, report encoder, and controller lifecycle are compatibility-critical and should remain covered by offline checks as the application is refactored. The next engineering milestones are to separate the USB input runtime from the console entry point, add a native Windows desktop UI, and then add profiles, calibration, packaging, and update support. A true custom HID/VHF driver remains a separate, more involved option.
 
 ## Protocol notes and attribution
 
