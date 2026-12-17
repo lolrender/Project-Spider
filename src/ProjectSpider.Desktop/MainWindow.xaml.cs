@@ -1,0 +1,205 @@
+using System.Globalization;
+using System.Windows;
+using ProjectSpider;
+
+namespace ProjectSpider.Desktop;
+
+public partial class MainWindow : Window
+{
+    private readonly Ferrari458UsbInputService _input = new();
+    private CancellationTokenSource? _cancellation;
+    private Task? _inputTask;
+    private HidMaestroControllerSession? _controllerSession;
+    private WheelCalibration _calibration = WheelCalibration.Default;
+    private bool _startingOrStopping;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        _input.StatusChanged += message =>
+            Dispatcher.BeginInvoke(() => StatusText.Text = message);
+
+        _input.ConnectionChanged += connected =>
+        {
+            try
+            {
+                _controllerSession?.SetPhysicalWheelConnected(connected);
+            }
+            catch (Exception exception)
+            {
+                Dispatcher.BeginInvoke(() => StatusText.Text =
+                    $"Virtual wheel connection update failed: {exception.Message}");
+            }
+
+            Dispatcher.BeginInvoke(() =>
+            {
+                ConnectionText.Text = connected ? "Connected" : "Waiting for wheel";
+                ConnectionText.Foreground = connected
+                    ? System.Windows.Media.Brushes.LightGreen
+                    : System.Windows.Media.Brushes.Orange;
+            });
+        };
+
+        _input.ReportReceived += report => Dispatcher.BeginInvoke(() => UpdateInput(report));
+        SetCalibrationControlsEnabled(true);
+    }
+
+    private async void StartButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_startingOrStopping)
+            return;
+
+        _startingOrStopping = true;
+        StartButton.IsEnabled = false;
+
+        try
+        {
+            if (_inputTask is not null)
+            {
+                StatusText.Text = "Stopping wheel engine...";
+                _cancellation?.Cancel();
+                try
+                {
+                    await _inputTask;
+                }
+                catch (OperationCanceledException)
+                {
+                }
+
+                _controllerSession?.Dispose();
+                _controllerSession = null;
+                _inputTask = null;
+                _cancellation?.Dispose();
+                _cancellation = null;
+                StartButton.Content = "Start wheel";
+                ConnectionText.Text = "Not connected";
+                StatusText.Text = "Wheel engine stopped.";
+                SetCalibrationControlsEnabled(true);
+                return;
+            }
+
+            var session = HidMaestroVirtualWheelFactory.CreateAfterConsent(
+                message => MessageBox.Show(
+                    this,
+                    message,
+                    "Project Spider — system-level setup",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning) == MessageBoxResult.Yes,
+                message => Dispatcher.Invoke(() => StatusText.Text = message),
+                _calibration);
+
+            if (session is null)
+                return;
+
+            _controllerSession = session;
+            _cancellation = new CancellationTokenSource();
+            _inputTask = _input.RunAsync(_cancellation.Token);
+            StartButton.Content = "Stop wheel";
+            ConnectionText.Text = "Waiting for wheel";
+            StatusText.Text = "Wheel engine running. Connect the Ferrari 458 Spider.";
+            SetCalibrationControlsEnabled(false);
+        }
+        catch (Exception exception)
+        {
+            _controllerSession?.Dispose();
+            _controllerSession = null;
+            StatusText.Text = exception.Message;
+            MessageBox.Show(
+                this,
+                exception.Message,
+                "Could not start Project Spider",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+        finally
+        {
+            _startingOrStopping = false;
+            StartButton.IsEnabled = true;
+        }
+    }
+
+    private void ApplyCalibrationButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var next = new WheelCalibration(
+                ParseUShort(SteeringMinBox, "Steering minimum"),
+                ParseUShort(SteeringCenterBox, "Steering center"),
+                ParseUShort(SteeringMaxBox, "Steering maximum"),
+                double.Parse(DeadzoneBox.Text, NumberStyles.Float, CultureInfo.InvariantCulture),
+                ParseUShort(ThrottleMinBox, "Throttle minimum"),
+                ParseUShort(ThrottleMaxBox, "Throttle maximum"),
+                ParseUShort(BrakeMinBox, "Brake minimum"),
+                ParseUShort(BrakeMaxBox, "Brake maximum"));
+
+            _calibration = next;
+            StatusText.Text = "Calibration values accepted. They will be used next time the virtual wheel starts.";
+            MessageBox.Show(
+                this,
+                "Calibration values saved for this session. Stop and restart the wheel engine to apply new values.",
+                "Calibration updated",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(
+                this,
+                exception.Message,
+                "Invalid calibration",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+    }
+
+    private static ushort ParseUShort(System.Windows.Controls.TextBox box, string label)
+    {
+        if (!ushort.TryParse(box.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
+            throw new FormatException($"{label} must be a whole number from 0 to 65535.");
+        return value;
+    }
+
+    private void UpdateInput(WheelReport report)
+    {
+        var steering = report.SteeringCentered;
+        var throttle = report.ThrottlePercent;
+        var brake = report.BrakePercent;
+
+        SteeringValue.Text = steering.ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture);
+        SteeringBar.Value = (steering + 1.0) * 50.0;
+        ThrottleValue.Text = $"{throttle:0.0}%";
+        ThrottleBar.Value = throttle;
+        BrakeValue.Text = $"{brake:0.0}%";
+        BrakeBar.Value = brake;
+        RawValuesText.Text =
+            $"Raw: steering {report.SteeringRaw} · throttle {report.ThrottleRaw} · brake {report.BrakeRaw}";
+    }
+
+    private void SetCalibrationControlsEnabled(bool enabled)
+    {
+        SteeringMinBox.IsEnabled = enabled;
+        SteeringCenterBox.IsEnabled = enabled;
+        SteeringMaxBox.IsEnabled = enabled;
+        DeadzoneBox.IsEnabled = enabled;
+        ThrottleMinBox.IsEnabled = enabled;
+        ThrottleMaxBox.IsEnabled = enabled;
+        BrakeMinBox.IsEnabled = enabled;
+        BrakeMaxBox.IsEnabled = enabled;
+        ApplyCalibrationButton.IsEnabled = enabled;
+    }
+
+    protected override async void OnClosed(EventArgs e)
+    {
+        _cancellation?.Cancel();
+        if (_inputTask is not null)
+        {
+            try { await _inputTask; }
+            catch (OperationCanceledException) { }
+        }
+
+        _controllerSession?.Dispose();
+        _cancellation?.Dispose();
+        base.OnClosed(e);
+    }
+}
