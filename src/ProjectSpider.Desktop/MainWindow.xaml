@@ -28,12 +28,8 @@
                         HorizontalAlignment="Right">
                 <TextBlock Text="PROFILE" Style="{StaticResource SectionLabel}"
                            HorizontalAlignment="Right" />
-                <Border Background="{StaticResource PanelBrush}"
-                        BorderBrush="{StaticResource PanelBorderBrush}"
-                        BorderThickness="1" CornerRadius="4"
-                        Padding="12,7" Margin="0,4,0,0">
-                    <TextBlock Text="NO HESI" FontSize="12" FontWeight="SemiBold" />
-                </Border>
+                <ComboBox x:Name="ProfileComboBox" MinWidth="150" Margin="0,4,0,0"
+                          SelectionChanged="ProfileComboBox_SelectionChanged" />
             </StackPanel>
         </Grid>
 
@@ -193,6 +189,21 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,14,0,8">
+                        <TextBlock Text="CALIBRATION PROFILES" Style="{StaticResource SectionLabel}"
+                                   Margin="0,0,0,12" />
+                        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}"
+                                BorderThickness="1" CornerRadius="5" Padding="14" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="ACTIVE PROFILE" FontWeight="SemiBold" />
+                                <TextBlock Text="Switch profiles to load their saved wheel ranges and response settings."
+                                           Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                                <DockPanel>
+                                    <TextBox x:Name="ProfileNameBox" MinWidth="130" Text="Default" Margin="0,0,8,0"/>
+                                    <Button Content="NEW" Style="{StaticResource SecondaryButton}" Click="NewProfileButton_Click" Margin="0,0,6,0"/>
+                                    <Button Content="SAVE PROFILE" Style="{StaticResource SecondaryButton}" Click="SaveProfileButton_Click"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
                         <TextBlock Text="RESPONSE SETTINGS" Style="{StaticResource SectionLabel}"
                                    Margin="0,0,0,12" />
                         <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}"
@@ -240,44 +251,31 @@
                                 Click="ApplyCalibrationButton_Click" Margin="0,0,0,14"/>
                         <TextBlock Text="INPUT CALIBRATION" Style="{StaticResource SectionLabel}"
                                    Margin="0,0,0,12" />
-                        <Border Background="{StaticResource PanelBrush}"
-                                BorderBrush="{StaticResource PanelBorderBrush}"
+                        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}"
                                 BorderThickness="1" CornerRadius="5" Padding="16">
                             <StackPanel>
-                                <TextBlock Text="STEERING RANGE" FontWeight="SemiBold"
-                                           Margin="0,0,0,8" />
-                                <WrapPanel>
-                                    <StackPanel><TextBlock Text="Minimum" Foreground="{StaticResource MutedBrush}" FontSize="11" /><TextBox x:Name="SteeringMinBox" Text="0" /></StackPanel>
-                                    <StackPanel><TextBlock Text="Center" Foreground="{StaticResource MutedBrush}" FontSize="11" /><TextBox x:Name="SteeringCenterBox" Text="32768" /></StackPanel>
-                                    <StackPanel><TextBlock Text="Maximum" Foreground="{StaticResource MutedBrush}" FontSize="11" /><TextBox x:Name="SteeringMaxBox" Text="65535" /></StackPanel>
-                                </WrapPanel>
-                                <TextBlock Text="Deadzone" Foreground="{StaticResource MutedBrush}" FontSize="11" />
-                                <TextBox x:Name="DeadzoneBox" Text="0" Width="112"
-                                         HorizontalAlignment="Left" />
-                                <Separator Background="{StaticResource PanelBorderBrush}" Margin="0,4,0,14" />
-
-                                <TextBlock Text="THROTTLE RANGE" FontWeight="SemiBold"
-                                           Margin="0,0,0,8" />
-                                <WrapPanel>
-                                    <StackPanel><TextBlock Text="Minimum" Foreground="{StaticResource MutedBrush}" FontSize="11" /><TextBox x:Name="ThrottleMinBox" Text="0" /></StackPanel>
-                                    <StackPanel><TextBlock Text="Maximum" Foreground="{StaticResource MutedBrush}" FontSize="11" /><TextBox x:Name="ThrottleMaxBox" Text="1023" /></StackPanel>
-                                </WrapPanel>
-
-                                <TextBlock Text="BRAKE RANGE" FontWeight="SemiBold"
-                                           Margin="0,4,0,8" />
-                                <WrapPanel>
-                                    <StackPanel><TextBlock Text="Minimum" Foreground="{StaticResource MutedBrush}" FontSize="11" /><TextBox x:Name="BrakeMinBox" Text="0" /></StackPanel>
-                                    <StackPanel><TextBlock Text="Maximum" Foreground="{StaticResource MutedBrush}" FontSize="11" /><TextBox x:Name="BrakeMaxBox" Text="1023" /></StackPanel>
-                                </WrapPanel>
-
-                                <Button x:Name="ApplyCalibrationButton" Content="APPLY CALIBRATION"
-                                        Style="{StaticResource SecondaryButton}"
-                                        HorizontalAlignment="Stretch" Margin="0,8,0,0"
-                                        Click="ApplyCalibrationButton_Click" />
+                                <TextBlock Text="GUIDED WHEEL CALIBRATION" FontWeight="SemiBold" FontSize="13"/>
+                                <TextBlock x:Name="WizardStepText" Text="READY TO CALIBRATE" Foreground="{StaticResource AccentBrush}"
+                                           FontSize="10" FontWeight="Bold" Margin="0,8,0,4"/>
+                                <ProgressBar x:Name="WizardProgressBar" Minimum="0" Maximum="6" Value="0" Height="5" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="WizardInstructionText"
+                                           Text="Start the wheel engine and connect your Ferrari 458 Spider before beginning."
+                                           TextWrapping="Wrap" FontSize="12" Margin="0,0,0,8"/>
+                                <TextBlock x:Name="WizardCaptureText" Text="No calibration data captured yet."
+                                           Foreground="{StaticResource MutedBrush}" FontSize="10" FontFamily="Consolas"
+                                           TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <DockPanel>
+                                    <Button x:Name="WizardStartButton" Content="START CALIBRATION"
+                                            Style="{StaticResource SecondaryButton}" Click="WizardStartButton_Click"
+                                            Margin="0,0,8,0"/>
+                                    <Button x:Name="WizardNextButton" Content="NEXT"
+                                            Style="{StaticResource SecondaryButton}" Click="WizardNextButton_Click"
+                                            IsEnabled="False"/>
+                                </DockPanel>
                                 <Button Content="RESTORE DEFAULTS" Style="{StaticResource SecondaryButton}"
-                                        HorizontalAlignment="Stretch" Margin="0,7,0,0"
-                                        Click="RestoreDefaultsButton_Click" />
-                                <TextBlock Text="Values apply after restarting the wheel."
+                                        HorizontalAlignment="Stretch" Margin="0,8,0,0"
+                                        Click="RestoreDefaultsButton_Click"/>
+                                <TextBlock Text="Calibration is saved to the selected profile. Restart the wheel engine to apply newly captured ranges."
                                            FontSize="11" Foreground="{StaticResource MutedBrush}"
                                            TextWrapping="Wrap" Margin="0,10,0,0" />
                             </StackPanel>
