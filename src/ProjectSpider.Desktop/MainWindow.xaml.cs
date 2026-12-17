@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -17,8 +18,8 @@ public partial class MainWindow : Window
     private HidMaestroControllerSession? _controllerSession;
     private WheelCalibration _calibration = WheelCalibration.Default;
     private bool _startingOrStopping;
-    private static readonly string SettingsDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ProjectSpider");
-    private static readonly string SettingsPath = Path.Combine(SettingsDirectory, "settings.json");
+    private static readonly string SettingsDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ProjectSpider");
+    private static readonly string SettingsPath = System.IO.Path.Combine(SettingsDirectory, "settings.json");
 
     public MainWindow()
     {
