@@ -42,6 +42,10 @@
 
             <StackPanel Grid.Column="0">
                 <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="LIVE INPUT" Style="{StaticResource SectionLabel}" />
                         <TextBlock x:Name="StatusText"
