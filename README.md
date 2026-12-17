@@ -10,7 +10,7 @@ The current Windows prototype reads raw USB/GIP input and exposes the wheel thro
 
 Offline checks cover the HID descriptor probe, eight-byte report encoder, report forwarding, disconnect neutralization, reconnect behavior, and orderly disposal.
 
-**Still in development:** a polished desktop UI, automatic device setup, configurable profiles, calibration tools, installer/update flow, and production-ready plug-and-play behavior. The current console application and development HID identity are not a public release.
+**Current development:** the first WPF desktop UI now provides live input indicators and editable calibration ranges. Configurable profiles, automatic device setup, installer/update flow, and production-ready plug-and-play behavior remain in development. The desktop app and development HID identity are not a public release.
 
 ## Requirements for the first prototype
 
@@ -36,6 +36,22 @@ dotnet run --project src/ProjectSpider/ProjectSpider.csproj -- --enable-virtual-
 
 Press Ctrl+C to stop.
 
+### Desktop application
+
+The initial WPF desktop host is in `src/ProjectSpider.Desktop`. Build it from the repository root:
+
+```powershell
+dotnet build .\src\ProjectSpider.Desktop\ProjectSpider.Desktop.csproj -c Release
+```
+
+To use the virtual wheel, open PowerShell as Administrator, close WheelBridge, and run:
+
+```powershell
+dotnet run --project .\src\ProjectSpider.Desktop\ProjectSpider.Desktop.csproj -c Release
+```
+
+The desktop app asks for confirmation before it initializes HIDMaestro or attempts driver setup. If setup is cancelled, no virtual controller is created. Calibration values are applied when the virtual wheel starts; stop the engine before editing them.
+
 ## Architecture
 
 - `src/ProjectSpider/GipProtocol.cs`: GIP commands and startup handshake.
@@ -47,7 +63,7 @@ Press Ctrl+C to stop.
 - `src/ProjectSpider/HidMaestroWheelOutput.cs`: submits encoded reports and a neutral all-controls-released report to an already-created HIDMaestro controller; it does not create or install one.
 - `src/ProjectSpider/HidMaestroControllerSession.cs`: serializes report forwarding, physical disconnect/reconnect transitions, neutralization, and owning-context disposal.
 
-The input layer is deliberately separate from virtual output. The working HID descriptor, report encoder, and controller lifecycle are compatibility-critical and should remain covered by offline checks as the application is refactored. The USB input runtime is now separated from the console entry point and can be hosted by a future desktop UI. Next milestones are to validate the refactor on the development machine, add a native Windows desktop UI, and then add profiles, calibration, packaging, and update support. A true custom HID/VHF driver remains a separate, more involved option.
+The input layer is deliberately separate from virtual output. The working HID descriptor, report encoder, and controller lifecycle are compatibility-critical and remain covered by offline checks. The USB input runtime is hosted by both the console diagnostic and the WPF desktop app. Next milestones are to validate the desktop host on the development machine, then add profiles, richer calibration workflows, packaging, and update support. A true custom HID/VHF driver remains a separate, more involved option.
 
 ## Protocol notes and attribution
 
