@@ -42,6 +42,7 @@ Press Ctrl+C to stop.
 - `src/ProjectSpider/WheelReport.cs`: independent parsing of wheel input frames.
 - `src/ProjectSpider/Program.cs`: USB discovery, GIP session, diagnostic display, and opt-in gated output forwarding.
 - `src/ProjectSpider/HidMaestroVirtualWheelFactory.cs`: development HID profile, administrator check, explicit confirmation, backend preflight, conditional driver installation, and virtual-controller creation.
+- `src/ProjectSpider/HidMaestroWheelDescriptor.cs`: the single shared HID descriptor definition used by both runtime creation and the offline descriptor probe.
 - `src/ProjectSpider/HidWheelReportEncoder.cs`: converts physical input into the eight-byte HID wheel report.
 - `src/ProjectSpider/HidMaestroWheelOutput.cs`: submits encoded reports and a neutral all-controls-released report to an already-created HIDMaestro controller; it does not create or install one.
 - `src/ProjectSpider/HidMaestroControllerSession.cs`: serializes report forwarding, physical disconnect/reconnect transitions, neutralization, and owning-context disposal.
