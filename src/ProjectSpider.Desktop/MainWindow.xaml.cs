@@ -29,6 +29,7 @@ public partial class MainWindow : Window
     private ushort _wizardThrottleMinimum, _wizardThrottleMaximum;
     private ushort _wizardBrakeMinimum, _wizardBrakeMaximum;
     private static readonly string ProfilesPath = System.IO.Path.Combine(SettingsDirectory, "profiles.json");
+    private static readonly string ActiveProfilePath = System.IO.Path.Combine(SettingsDirectory, "active-profile.txt");
     private static readonly string SettingsDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ProjectSpider");
     private static readonly string SettingsPath = System.IO.Path.Combine(SettingsDirectory, "settings.json");
 
@@ -207,7 +208,10 @@ public partial class MainWindow : Window
         if (_profiles.Count == 0)
             _profiles["Default"] = WheelCalibration.Default;
 
-        _activeProfile = _profiles.ContainsKey("Default") ? "Default" : _profiles.Keys.OrderBy(x => x).First();
+        var requestedProfile = File.Exists(ActiveProfilePath) ? File.ReadAllText(ActiveProfilePath).Trim() : "Default";
+        _activeProfile = _profiles.ContainsKey(requestedProfile)
+            ? requestedProfile
+            : (_profiles.ContainsKey("Default") ? "Default" : _profiles.Keys.OrderBy(x => x).First());
         _calibration = _profiles[_activeProfile];
         ApplyCalibrationToControls(_calibration);
     }
@@ -298,6 +302,7 @@ public partial class MainWindow : Window
         var temporaryPath = ProfilesPath + ".tmp";
         File.WriteAllText(temporaryPath, JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true }));
         File.Move(temporaryPath, ProfilesPath, true);
+        File.WriteAllText(ActiveProfilePath, _activeProfile);
         SaveCalibration(_calibration);
     }
 
