@@ -206,7 +206,7 @@
                                 <TextBlock Text="Response curve" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
                                 <DockPanel><TextBlock x:Name="SteeringCurveValue" Text="1.00" DockPanel.Dock="Right"/><Slider x:Name="SteeringCurveSlider" Minimum="0.5" Maximum="2" Value="1" TickFrequency="0.05" ValueChanged="ResponseSetting_ValueChanged"/></DockPanel>
                                 <CheckBox x:Name="InvertSteeringCheckBox" Content="Invert steering" Margin="0,5,0,8" Foreground="{StaticResource InkBrush}" Checked="ResponseSetting_ValueChanged" Unchecked="ResponseSetting_ValueChanged"/>
-                                <Canvas x:Name="SteeringGraph" Height="76" Background="#111315" ClipToBounds="True"/>
+                                <Canvas x:Name="SteeringGraph" Height="76" Background="#111315" ClipToBounds="True" SizeChanged="ResponseGraph_SizeChanged"/>
                             </StackPanel>
                         </Border>
                         <Grid Margin="0,0,0,10">
@@ -220,7 +220,7 @@
                                     <TextBlock Text="Curve" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
                                     <TextBlock x:Name="ThrottleCurveValue" Text="1.00"/>
                                     <Slider x:Name="ThrottleCurveSlider" Minimum="0.5" Maximum="2" Value="1" ValueChanged="ResponseSetting_ValueChanged"/>
-                                    <Canvas x:Name="ThrottleGraph" Height="76" Background="#111315" ClipToBounds="True"/>
+                                    <Canvas x:Name="ThrottleGraph" Height="76" Background="#111315" ClipToBounds="True" SizeChanged="ResponseGraph_SizeChanged"/>
                                 </StackPanel>
                             </Border>
                             <Border Grid.Column="2" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12">
@@ -232,7 +232,7 @@
                                     <TextBlock Text="Curve" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
                                     <TextBlock x:Name="BrakeCurveValue" Text="1.00"/>
                                     <Slider x:Name="BrakeCurveSlider" Minimum="0.5" Maximum="2" Value="1" ValueChanged="ResponseSetting_ValueChanged"/>
-                                    <Canvas x:Name="BrakeGraph" Height="76" Background="#111315" ClipToBounds="True"/>
+                                    <Canvas x:Name="BrakeGraph" Height="76" Background="#111315" ClipToBounds="True" SizeChanged="ResponseGraph_SizeChanged"/>
                                 </StackPanel>
                             </Border>
                         </Grid>
