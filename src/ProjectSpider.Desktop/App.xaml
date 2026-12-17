@@ -3,66 +3,73 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <SolidColorBrush x:Key="WindowBrush" Color="#0D0E11" />
-        <SolidColorBrush x:Key="PanelBrush" Color="#17191E" />
-        <SolidColorBrush x:Key="PanelAltBrush" Color="#1D2027" />
-        <SolidColorBrush x:Key="PanelBorderBrush" Color="#30323A" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#E0444E" />
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="#F05A64" />
-        <SolidColorBrush x:Key="MutedBrush" Color="#9296A1" />
-        <SolidColorBrush x:Key="InputBrush" Color="#111318" />
-        <SolidColorBrush x:Key="TrackBrush" Color="#30323A" />
+        <SolidColorBrush x:Key="WindowBrush" Color="#101010" />
+        <SolidColorBrush x:Key="PanelBrush" Color="#191919" />
+        <SolidColorBrush x:Key="PanelAltBrush" Color="#202020" />
+        <SolidColorBrush x:Key="PanelBorderBrush" Color="#363636" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#BDBDBD" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#A0A0A0" />
+        <SolidColorBrush x:Key="InputBrush" Color="#121212" />
+        <SolidColorBrush x:Key="TrackBrush" Color="#3A3A3A" />
 
         <Style TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#F0F0F2" />
+            <Setter Property="Foreground" Value="#EEEEEE" />
             <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="14" />
             <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+        </Style>
+
+        <Style x:Key="DataText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#EEEEEE" />
         </Style>
 
         <Style TargetType="TextBox">
             <Setter Property="Background" Value="{StaticResource InputBrush}" />
-            <Setter Property="Foreground" Value="#F4F4F5" />
-            <Setter Property="BorderBrush" Value="#3A3D46" />
+            <Setter Property="Foreground" Value="#EEEEEE" />
+            <Setter Property="BorderBrush" Value="{StaticResource PanelBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="9,7" />
-            <Setter Property="Margin" Value="0,5,10,10" />
-            <Setter Property="MinWidth" Value="86" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Margin" Value="0,4,8,8" />
+            <Setter Property="MinWidth" Value="82" />
+            <Setter Property="FontFamily" Value="Consolas" />
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="CaretBrush" Value="#EEEEEE" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
 
         <Style TargetType="Button">
             <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Foreground" Value="#101010" />
             <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="17,10" />
+            <Setter Property="Padding" Value="16,9" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}"
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
                                               RecognizesAccessKey="True" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonBorder" Property="Background"
-                                        Value="{StaticResource AccentHoverBrush}" />
-                                <Setter TargetName="ButtonBorder" Property="BorderBrush"
-                                        Value="{StaticResource AccentHoverBrush}" />
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.86" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.82" />
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.72" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.42" />
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.4" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -70,26 +77,32 @@
             </Setter>
         </Style>
 
+        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#242424" />
+            <Setter Property="Foreground" Value="#EEEEEE" />
+            <Setter Property="BorderBrush" Value="#484848" />
+        </Style>
+
         <Style TargetType="ProgressBar">
-            <Setter Property="Height" Value="10" />
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Height" Value="9" />
+            <Setter Property="Foreground" Value="#BDBDBD" />
             <Setter Property="Background" Value="{StaticResource TrackBrush}" />
             <Setter Property="BorderThickness" Value="0" />
         </Style>
 
         <Style x:Key="SectionLabel" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
         </Style>
 
         <Style x:Key="ButtonIndicator" TargetType="TextBlock">
-            <Setter Property="Margin" Value="4" />
-            <Setter Property="Padding" Value="9,8" />
-            <Setter Property="Background" Value="#22252C" />
-            <Setter Property="Foreground" Value="#A8ABB4" />
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="Padding" Value="8,7" />
+            <Setter Property="Background" Value="#242424" />
+            <Setter Property="Foreground" Value="#B8B8B8" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
             <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
     </Application.Resources>
