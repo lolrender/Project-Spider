@@ -28,10 +28,11 @@ public partial class MainWindow : Window
     private ushort _wizardCenter, _wizardSteeringMinimum, _wizardSteeringMaximum;
     private ushort _wizardThrottleMinimum, _wizardThrottleMaximum;
     private ushort _wizardBrakeMinimum, _wizardBrakeMaximum;
+    private static readonly string SettingsDirectory = System.IO.Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ProjectSpider");
+    private static readonly string SettingsPath = System.IO.Path.Combine(SettingsDirectory, "settings.json");
     private static readonly string ProfilesPath = System.IO.Path.Combine(SettingsDirectory, "profiles.json");
     private static readonly string ActiveProfilePath = System.IO.Path.Combine(SettingsDirectory, "active-profile.txt");
-    private static readonly string SettingsDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ProjectSpider");
-    private static readonly string SettingsPath = System.IO.Path.Combine(SettingsDirectory, "settings.json");
 
     public MainWindow()
     {
