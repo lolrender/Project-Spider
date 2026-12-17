@@ -71,7 +71,20 @@ public partial class MainWindow : Window
             }));
         };
 
-        _input.ReportReceived += report => Dispatcher.BeginInvoke(new Action(() => UpdateInput(report)));
+        _input.ReportReceived += report =>
+        {
+            try
+            {
+                _controllerSession?.Submit(report);
+            }
+            catch (Exception exception)
+            {
+                Dispatcher.BeginInvoke(new Action(() =>
+                    StatusText.Text = $"Virtual wheel report failed: {exception.Message}"));
+            }
+
+            Dispatcher.BeginInvoke(new Action(() => UpdateInput(report)));
+        };
         SetCalibrationControlsEnabled(true);
         LoadSavedProfiles();
         UpdateResponseSettings();
@@ -262,7 +275,7 @@ public partial class MainWindow : Window
         _activeProfile = name;
         _calibration = profile;
         ApplyCalibrationToControls(profile);
-        StatusText.Text = $"Loaded profile '{name}'. Stop and restart the wheel engine to apply it.";
+        StatusText.Text = $"Loaded profile '{name}' and applied it live.";
     }
 
     private void SaveProfileButton_Click(object sender, RoutedEventArgs e)
