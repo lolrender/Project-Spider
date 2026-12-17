@@ -45,6 +45,7 @@ public sealed class HidMaestroWheelOutput
             _calibration.BrakeMinimum,
             0,
             0);
+    }
 
     /// <summary>Replaces the active calibration used for subsequent reports.</summary>
     public void UpdateCalibration(WheelCalibration calibration)
@@ -57,7 +58,6 @@ public sealed class HidMaestroWheelOutput
             calibration.BrakeMinimum,
             0,
             0);
-    }
     }
 
     /// <summary>
