@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Windows;
 using ProjectSpider;
@@ -162,9 +163,18 @@ public partial class MainWindow : Window
 
     private void UpdateInput(WheelReport report)
     {
-        var steering = report.SteeringCentered;
-        var throttle = report.ThrottlePercent;
-        var brake = report.BrakePercent;
+        // Visualize the calibrated values that are actually sent to HIDMaestro,
+        // rather than the uncalibrated physical sensor ranges.
+        var encoded = HidWheelReportEncoder.Encode(report, _calibration);
+        var steeringAxis = BinaryPrimitives.ReadInt16LittleEndian(encoded.AsSpan(0, 2));
+        var throttleAxis = BinaryPrimitives.ReadInt16LittleEndian(encoded.AsSpan(2, 2));
+        var brakeAxis = BinaryPrimitives.ReadUInt16LittleEndian(encoded.AsSpan(4, 2));
+
+        var steering = steeringAxis < 0
+            ? steeringAxis / 32768.0
+            : steeringAxis / 32767.0;
+        var throttle = ((int)throttleAxis - short.MinValue) / 65535.0 * 100.0;
+        var brake = brakeAxis / 65535.0 * 100.0;
 
         SteeringValue.Text = steering.ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture);
         SteeringBar.Value = (steering + 1.0) * 50.0;
