@@ -44,6 +44,20 @@ public sealed class HidMaestroControllerSession : IDisposable
         }
     }
 
+    /// <summary>Updates calibration without recreating the virtual controller.</summary>
+    public void UpdateCalibration(WheelCalibration calibration)
+    {
+        ArgumentNullException.ThrowIfNull(calibration);
+
+        lock (_sync)
+        {
+            ThrowIfDisposed();
+            _output.UpdateCalibration(calibration);
+            if (_physicalWheelConnected)
+                _output.SubmitNeutral();
+        }
+    }
+
     /// <summary>
     /// Updates physical connection state. A disconnect immediately sends
     /// one neutral report; repeated disconnect notifications do not spam it.
