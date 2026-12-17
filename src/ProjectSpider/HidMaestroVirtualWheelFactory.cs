@@ -18,7 +18,7 @@ public static class HidMaestroVirtualWheelFactory
     private const ushort DevelopmentVendorId = 0xFFFF;
     private const ushort DevelopmentProductId = 0x0001;
 
-    public static HidMaestroControllerSession? CreateAfterConsent()
+    public static HidMaestroControllerSession? CreateAfterConsent(WheelCalibration? calibration = null)
     {
         if (!IsAdministrator())
         {
@@ -76,7 +76,7 @@ public static class HidMaestroVirtualWheelFactory
                 "project-spider-ferrari-458-development",
                 resolvedBackend);
 
-            var output = new HidMaestroWheelOutput(controller);
+            var output = new HidMaestroWheelOutput(controller, calibration);
             output.SubmitNeutral();
 
             Console.WriteLine("Virtual wheel created. Waiting for physical wheel input.");
