@@ -143,7 +143,7 @@ public partial class MainWindow : Window
                 ParseUShort(SteeringMinBox, "Steering minimum"),
                 ParseUShort(SteeringCenterBox, "Steering center"),
                 ParseUShort(SteeringMaxBox, "Steering maximum"),
-                double.Parse(DeadzoneBox.Text, NumberStyles.Float, CultureInfo.InvariantCulture),
+                SteeringDeadzoneSlider.Value,
                 ParseUShort(ThrottleMinBox, "Throttle minimum"),
                 ParseUShort(ThrottleMaxBox, "Throttle maximum"),
                 ParseUShort(BrakeMinBox, "Brake minimum"),
@@ -199,6 +199,7 @@ public partial class MainWindow : Window
             BrakeMaxBox.Text = _calibration.BrakeMaximum.ToString(CultureInfo.InvariantCulture);
             SteeringSensitivitySlider.Value = _calibration.SteeringSensitivity;
             SteeringDeadzoneSlider.Value = _calibration.SteeringDeadzone;
+            DeadzoneBox.Text = _calibration.SteeringDeadzone.ToString(CultureInfo.InvariantCulture);
             SteeringCurveSlider.Value = _calibration.SteeringResponseCurve;
             InvertSteeringCheckBox.IsChecked = _calibration.InvertSteering;
             ThrottleDeadzoneSlider.Value = _calibration.ThrottleDeadzone;
@@ -300,7 +301,14 @@ public partial class MainWindow : Window
     {
         if (SteeringGraph is null)
             return;
+        DeadzoneBox.Text = SteeringDeadzoneSlider.Value.ToString(CultureInfo.InvariantCulture);
         UpdateResponseSettings();
+    }
+
+    private void ResponseGraph_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (SteeringGraph is not null)
+            UpdateResponseSettings();
     }
 
     private void UpdateResponseSettings()
