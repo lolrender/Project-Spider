@@ -655,40 +655,98 @@ public partial class MainWindow : Window
         var width = Math.Max(1, canvas.ActualWidth);
         var height = Math.Max(1, canvas.ActualHeight);
 
+        const double left = 9;
+        const double right = 9;
+        const double top = 8;
+        const double bottom = 8;
+        var plotWidth = Math.Max(1, width - left - right);
+        var plotHeight = Math.Max(1, height - top - bottom);
+
+        var gridBrush = new SolidColorBrush(Color.FromRgb(39, 43, 51));
         for (var i = 1; i < 4; i++)
         {
-            var gx = width * i / 4.0;
-            var gy = height * i / 4.0;
-            canvas.Children.Add(new Line { X1 = gx, X2 = gx, Y1 = 0, Y2 = height,
-                Stroke = new SolidColorBrush(Color.FromRgb(43, 47, 52)), StrokeThickness = 1 });
-            canvas.Children.Add(new Line { X1 = 0, X2 = width, Y1 = gy, Y2 = gy,
-                Stroke = new SolidColorBrush(Color.FromRgb(43, 47, 52)), StrokeThickness = 1 });
+            var gx = left + plotWidth * i / 4.0;
+            var gy = top + plotHeight * i / 4.0;
+            canvas.Children.Add(new Line
+            {
+                X1 = gx, X2 = gx, Y1 = top, Y2 = top + plotHeight,
+                Stroke = gridBrush, StrokeThickness = i == 2 && steering ? 1.2 : 0.8
+            });
+            canvas.Children.Add(new Line
+            {
+                X1 = left, X2 = left + plotWidth, Y1 = gy, Y2 = gy,
+                Stroke = gridBrush, StrokeThickness = 0.8
+            });
         }
 
-        var baseline = new PointCollection();
         var response = new PointCollection();
-        for (var i = 0; i <= 96; i++)
+        var defaultResponse = new PointCollection();
+        for (var i = 0; i <= 128; i++)
         {
-            var x = i / 96.0;
+            var x = i / 128.0;
             var input = steering ? x * 2.0 - 1.0 : x;
             var magnitude = Math.Abs(input);
-            var shaped = magnitude <= deadzone ? 0 : Math.Pow(
-                Math.Clamp((magnitude - deadzone) / (1.0 - deadzone) * sensitivity, 0, 1), curve);
+            var shaped = magnitude <= deadzone
+                ? 0
+                : Math.Pow(Math.Clamp(
+                    (magnitude - deadzone) / (1.0 - deadzone) * sensitivity, 0, 1), curve);
             var output = Math.CopySign(shaped, input);
-            if (steering && invert) output = -output;
-            var y = steering ? (1.0 - (output + 1.0) / 2.0) * height : (1.0 - shaped) * height;
-            response.Add(new Point(x * width, y));
-            baseline.Add(new Point(x * width, (1.0 - x) * height));
+            if (steering && invert)
+                output = -output;
+
+            var currentY = steering
+                ? top + (1.0 - (output + 1.0) / 2.0) * plotHeight
+                : top + (1.0 - shaped) * plotHeight;
+            var defaultY = top + (1.0 - x) * plotHeight;
+            var graphX = left + x * plotWidth;
+            response.Add(new Point(graphX, currentY));
+            defaultResponse.Add(new Point(graphX, defaultY));
         }
 
-        canvas.Children.Add(new Polyline { Points = baseline,
-            Stroke = new SolidColorBrush(Color.FromRgb(93, 99, 106)),
-            StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 3, 3 } });
-        canvas.Children.Add(new Polyline { Points = response,
-            Stroke = new SolidColorBrush(Color.FromRgb(92, 190, 170)),
-            StrokeThickness = 2.4, StrokeLineJoin = PenLineJoin.Round });
-    }
+        // Dark under-stroke gives the active response a little depth without
+        // changing the graph's values or the response sent to the wheel.
+        canvas.Children.Add(new Polyline
+        {
+            Points = response,
+            Stroke = new SolidColorBrush(Color.FromRgb(112, 20, 32)),
+            StrokeThickness = 5,
+            StrokeLineJoin = PenLineJoin.Round,
+            StrokeStartLineCap = PenLineCap.Round,
+            StrokeEndLineCap = PenLineCap.Round
+        });
+        canvas.Children.Add(new Polyline
+        {
+            Points = response,
+            Stroke = new SolidColorBrush(Color.FromRgb(240, 68, 82)),
+            StrokeThickness = 2.5,
+            StrokeLineJoin = PenLineJoin.Round,
+            StrokeStartLineCap = PenLineCap.Round,
+            StrokeEndLineCap = PenLineCap.Round
+        });
 
+        // Draw the fixed stock/linear curve last so it remains visible even
+        // when the tuned response is still at its untouched default values.
+        canvas.Children.Add(new Polyline
+        {
+            Points = defaultResponse,
+            Stroke = new SolidColorBrush(Color.FromRgb(168, 173, 184)),
+            StrokeThickness = 1.25,
+            Opacity = 0.82,
+            StrokeDashArray = new DoubleCollection { 3.5, 3 },
+            StrokeLineJoin = PenLineJoin.Round
+        });
+
+        canvas.Children.Add(new Rectangle
+        {
+            Width = plotWidth,
+            Height = plotHeight,
+            Stroke = new SolidColorBrush(Color.FromRgb(51, 56, 66)),
+            StrokeThickness = 0.8,
+            IsHitTestVisible = false
+        });
+        Canvas.SetLeft(canvas.Children[^1], left);
+        Canvas.SetTop(canvas.Children[^1], top);
+    }
     private void UpdateInput(WheelReport report)
     {
         _latestReport = report;
