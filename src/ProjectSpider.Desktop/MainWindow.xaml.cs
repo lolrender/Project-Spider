@@ -25,7 +25,6 @@ public partial class MainWindow : Window
     private CalibrationWindow? _calibrationWindow;
     private int _wizardStep;
     private WheelReport? _latestReport;
-    private readonly Queue<DateTimeOffset> _recentInputReports = new();
     private string _activeProfile = "Default";
     private readonly Dictionary<string, WheelCalibration> _profiles = new(StringComparer.OrdinalIgnoreCase);
     private ushort _wizardCenter, _wizardSteeringMinimum, _wizardSteeringMaximum;
@@ -71,9 +70,7 @@ public partial class MainWindow : Window
                     StatusText.Text = "";
                 else
                 {
-                    InputStateText.Text = "WAITING FOR WHEEL";
-                    InputRateText.Text = "0 reports/sec";
-                    _recentInputReports.Clear();
+                    StatusText.Text = "Waiting for wheel.";
                 }
             }));
         };
@@ -786,15 +783,6 @@ public partial class MainWindow : Window
             : steeringAxis / 32767.0;
         var throttle = ((int)throttleAxis - short.MinValue) / 65535.0 * 100.0;
         var brake = brakeAxis / 65535.0 * 100.0;
-
-        var inputAt = DateTimeOffset.UtcNow;
-        _recentInputReports.Enqueue(inputAt);
-        while (_recentInputReports.Count > 0 &&
-               inputAt - _recentInputReports.Peek() > TimeSpan.FromSeconds(1))
-            _recentInputReports.Dequeue();
-
-        InputStateText.Text = "ACTIVE";
-        InputRateText.Text = $"{_recentInputReports.Count} reports/sec";
 
         SetValueWithRaw(SteeringValue, report.SteeringRaw,
             steering.ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture));
