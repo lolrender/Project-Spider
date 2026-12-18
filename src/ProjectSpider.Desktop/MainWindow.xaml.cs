@@ -377,7 +377,7 @@ public partial class MainWindow : Window
         };
 
         SetCalibrationControlsEnabled(true);
-        window.SetLiveInputs(_latestReport.ThrottleRaw, _latestReport.BrakeRaw,
+        window.UpdateLiveInputs(_latestReport.ThrottleRaw, _latestReport.BrakeRaw,
             _latestReport.SteeringRaw, WheelReport.PedalMaximum);
         ShowWizardStep();
         window.Show();
