@@ -10,11 +10,13 @@ Write-Host "Publishing Project Spider as a self-contained Windows x64 app..." -F
 dotnet publish $project -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o $publishDir
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed." }
 
+$programFiles = [Environment]::GetFolderPath("ProgramFiles")
+$programFilesX86 = [Environment]::GetFolderPath("ProgramFilesX86")
 $isccCandidates = @(
-    (Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe"),
-    (Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"),
-    (Join-Path $env:ProgramFiles "Inno Setup 7\ISCC.exe"),
-    (Join-Path ${env:ProgramFiles(x86)} "Inno Setup 7\ISCC.exe")
+    (Join-Path $programFiles "Inno Setup 6\ISCC.exe"),
+    (Join-Path $programFilesX86 "Inno Setup 6\ISCC.exe"),
+    (Join-Path $programFiles "Inno Setup 7\ISCC.exe"),
+    (Join-Path $programFilesX86 "Inno Setup 7\ISCC.exe")
 )
 $iscc = $isccCandidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 
