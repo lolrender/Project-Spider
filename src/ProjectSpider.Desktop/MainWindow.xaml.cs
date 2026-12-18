@@ -69,6 +69,12 @@ public partial class MainWindow : Window
                     : System.Windows.Media.Brushes.Gray;
                 if (connected)
                     StatusText.Text = "";
+                else
+                {
+                    InputStateText.Text = "WAITING FOR WHEEL";
+                    InputRateText.Text = "0 reports/sec";
+                    _recentInputReports.Clear();
+                }
             }));
         };
 
