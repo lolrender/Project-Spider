@@ -474,7 +474,7 @@ public partial class MainWindow : Window
             case 1:
                 title = "Connection check";
                 instruction = "Your wheel is connected and sending input. Select Next to begin.";
-                capture = "Live steering, throttle, and brake readings are active below.";
+                capture = "Wheel connection is confirmed. Continue to the steering center step.";
                 break;
             case 2:
                 title = "Center the wheel";
