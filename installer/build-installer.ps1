@@ -16,7 +16,9 @@ $isccCandidates = @(
     (Join-Path $programFiles "Inno Setup 6\ISCC.exe"),
     (Join-Path $programFilesX86 "Inno Setup 6\ISCC.exe"),
     (Join-Path $programFiles "Inno Setup 7\ISCC.exe"),
-    (Join-Path $programFilesX86 "Inno Setup 7\ISCC.exe")
+    (Join-Path $programFilesX86 "Inno Setup 7\ISCC.exe"),
+    (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"),
+    (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 7\ISCC.exe")
 )
 $iscc = $isccCandidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 
