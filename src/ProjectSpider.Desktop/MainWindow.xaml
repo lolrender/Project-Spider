@@ -176,11 +176,6 @@
                             <TextBlock x:Name="ButtonRightIndicator" Text="D-pad → · released" Style="{StaticResource ButtonIndicator}" />
                         </UniformGrid>
 
-                        <TextBlock x:Name="RawValuesText"
-                                   Text="RAW  /  STEER 32768  /  THROTTLE 0  /  BRAKE 0"
-                                   FontFamily="Consolas" FontSize="10"
-                                   Foreground="{StaticResource MutedBrush}"
-                                   Margin="0,14,0,0" TextWrapping="Wrap" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -192,16 +187,41 @@
                         <TextBlock Text="CALIBRATION PROFILES" Style="{StaticResource SectionLabel}"
                                    Margin="0,0,0,12" />
                         <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}"
-                                BorderThickness="1" CornerRadius="5" Padding="14" Margin="0,0,0,12">
+                                BorderThickness="1" CornerRadius="5" Padding="16" Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock Text="ACTIVE PROFILE" FontWeight="SemiBold" />
-                                <TextBlock Text="Switch profiles to load their saved wheel ranges and response settings."
-                                           Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,10"/>
-                                <DockPanel>
-                                    <TextBox x:Name="ProfileNameBox" MinWidth="130" Text="Default" Margin="0,0,8,0"/>
-                                    <Button Content="NEW" Style="{StaticResource SecondaryButton}" Click="NewProfileButton_Click" Margin="0,0,6,0"/>
-                                    <Button Content="SAVE PROFILE" Style="{StaticResource SecondaryButton}" Click="SaveProfileButton_Click"/>
-                                </DockPanel>
+                                <TextBlock Text="PROFILE MANAGER" FontWeight="SemiBold" />
+                                <TextBlock Text="Choose the active profile from the selector in the top-right. Create a separate profile for each setup, save changes to the selected one, or remove it here."
+                                           Foreground="{StaticResource MutedBrush}" FontSize="11"
+                                           TextWrapping="Wrap" Margin="0,5,0,14"/>
+                                <TextBlock Text="CREATE NEW PROFILE" Style="{StaticResource SectionLabel}"
+                                           Margin="0,0,0,5"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="NewProfileNameBox" Grid.Column="0"
+                                             Text="" ToolTip="Enter a name for the new profile"
+                                             Margin="0,0,8,0" MinHeight="42"/>
+                                    <Button x:Name="NewProfileButton" Grid.Column="1"
+                                            Content="CREATE PROFILE" MinWidth="138"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Click="NewProfileButton_Click"/>
+                                </Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button Grid.Column="0" Content="SAVE CHANGES"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Click="SaveProfileButton_Click" />
+                                    <Button x:Name="DeleteProfileButton" Grid.Column="2"
+                                            Content="DELETE SELECTED PROFILE"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Click="DeleteProfileButton_Click" />
+                                </Grid>
                             </StackPanel>
                         </Border>
                         <TextBlock Text="RESPONSE SETTINGS" Style="{StaticResource SectionLabel}"
@@ -247,8 +267,6 @@
                                 </StackPanel>
                             </Border>
                         </Grid>
-                        <Button Content="SAVE / APPLY RESPONSE SETTINGS" Style="{StaticResource SecondaryButton}"
-                                Click="ApplyCalibrationButton_Click" Margin="0,0,0,14"/>
                         <TextBlock Text="INPUT CALIBRATION" Style="{StaticResource SectionLabel}"
                                    Margin="0,0,0,12" />
                         <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}"
