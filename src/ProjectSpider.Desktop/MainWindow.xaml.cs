@@ -261,7 +261,7 @@ public partial class MainWindow : Window
         _loadingProfiles = true;
         ProfileComboBox.ItemsSource = _profiles.Keys.OrderBy(x => x).ToList();
         ProfileComboBox.SelectedItem = _activeProfile;
-        ProfileNameBox.Text = _activeProfile;
+        DeleteProfileButton.IsEnabled = _profiles.Count > 1;
         _loadingProfiles = false;
     }
 
@@ -280,38 +280,41 @@ public partial class MainWindow : Window
 
     private void SaveProfileButton_Click(object sender, RoutedEventArgs e)
     {
-        var name = ProfileNameBox.Text.Trim();
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            MessageBox.Show(this, "Enter a profile name first.", "Save profile", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-
         try
         {
             _calibration = BuildCalibrationFromControls(
                 _calibration.SteeringMinimum, _calibration.SteeringCenter, _calibration.SteeringMaximum,
                 _calibration.ThrottleMinimum, _calibration.ThrottleMaximum,
                 _calibration.BrakeMinimum, _calibration.BrakeMaximum);
-            _profiles[name] = _calibration;
-            _activeProfile = name;
+            _profiles[_activeProfile] = _calibration;
             _controllerSession?.UpdateCalibration(_calibration);
             SaveProfiles();
-            RefreshProfileSelector();
-            StatusText.Text = $"Profile '{name}' saved.";
+            StatusText.Text = $"Saved changes to '{_activeProfile}'.";
         }
         catch (Exception exception)
         {
-            MessageBox.Show(this, exception.Message, "Could not save profile", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, exception.Message, "Could not save profile",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
     private void NewProfileButton_Click(object sender, RoutedEventArgs e)
     {
-        var name = ProfileNameBox.Text.Trim();
-        if (string.IsNullOrWhiteSpace(name) || _profiles.ContainsKey(name))
+        var name = NewProfileNameBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(name))
         {
-            MessageBox.Show(this, "Enter a profile name that is not already in use.", "New profile", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, "Enter a name for the new profile first.",
+                "Create profile", MessageBoxButton.OK, MessageBoxImage.Information);
+            NewProfileNameBox.Focus();
+            return;
+        }
+
+        if (_profiles.ContainsKey(name))
+        {
+            MessageBox.Show(this, "A profile with that name already exists. Choose a different name.",
+                "Create profile", MessageBoxButton.OK, MessageBoxImage.Information);
+            NewProfileNameBox.SelectAll();
+            NewProfileNameBox.Focus();
             return;
         }
 
@@ -320,7 +323,31 @@ public partial class MainWindow : Window
         _controllerSession?.UpdateCalibration(_calibration);
         SaveProfiles();
         RefreshProfileSelector();
-        StatusText.Text = $"Created profile '{name}'. Save changes to customize it.";
+        NewProfileNameBox.Clear();
+        StatusText.Text = $"Created '{name}' from the current settings. It is now the active profile.";
+    }
+
+    private void DeleteProfileButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_profiles.Count <= 1)
+        {
+            MessageBox.Show(this, "Project Spider needs at least one profile. Create another profile before deleting this one.",
+                "Cannot delete profile", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var name = _activeProfile;
+        if (MessageBox.Show(this, $"Delete the profile '{name}'? This cannot be undone.",
+            "Delete profile", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        _profiles.Remove(name);
+        _activeProfile = _profiles.Keys.OrderBy(value => value).First();
+        _calibration = _profiles[_activeProfile];
+        ApplyCalibrationToControls(_calibration);
+        RefreshProfileSelector();
+        SaveProfiles();
+        StatusText.Text = $"Deleted '{name}'. Switched to '{_activeProfile}'.";
     }
 
     private void SaveProfiles()
@@ -701,9 +728,6 @@ public partial class MainWindow : Window
         ThrottleBar.Value = throttle;
         SetValueWithRaw(BrakeValue, report.BrakeRaw, $"{brake:0.0}%");
         BrakeBar.Value = brake;
-        RawValuesText.Text =
-            $"RAW  /  STEER {report.SteeringRaw}  /  THROTTLE {report.ThrottleRaw}  /  BRAKE {report.BrakeRaw}";
-
         UpdateButtonIndicators(report);
     }
 
@@ -758,7 +782,8 @@ public partial class MainWindow : Window
         BrakeDeadzoneSlider.IsEnabled = true;
         BrakeCurveSlider.IsEnabled = true;
         ProfileComboBox.IsEnabled = true;
-        ProfileNameBox.IsEnabled = true;
+        NewProfileNameBox.IsEnabled = true;
+        DeleteProfileButton.IsEnabled = _profiles.Count > 1;
         WizardStartButton.IsEnabled = _calibrationWindow is null;
     }
 
