@@ -25,6 +25,8 @@ public partial class MainWindow : Window
     private CalibrationWindow? _calibrationWindow;
     private int _wizardStep;
     private WheelReport? _latestReport;
+    private readonly WheelTelemetryBuffer _telemetry = new(360);
+    private int _telemetryUiCounter;
     private string _activeProfile = "Default";
     private readonly Dictionary<string, WheelCalibration> _profiles = new(StringComparer.OrdinalIgnoreCase);
     private ushort _wizardCenter, _wizardSteeringMinimum, _wizardSteeringMaximum;
@@ -779,6 +781,13 @@ public partial class MainWindow : Window
         var throttle = ((int)throttleAxis - short.MinValue) / 65535.0 * 100.0;
         var brake = brakeAxis / 65535.0 * 100.0;
 
+        _telemetry.Add(steering, throttle, brake);
+        if (++_telemetryUiCounter >= 4)
+        {
+            _telemetryUiCounter = 0;
+            RefreshTelemetryDiagnostics();
+        }
+
         SetValueWithRaw(SteeringValue, report.SteeringRaw,
             steering.ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture));
         SteeringBar.Value = (steering + 1.0) * 50.0;
@@ -787,6 +796,96 @@ public partial class MainWindow : Window
         SetValueWithRaw(BrakeValue, report.BrakeRaw, $"{brake:0.0}%");
         BrakeBar.Value = brake;
         UpdateButtonIndicators(report);
+    }
+
+    private void TelemetryGraph_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (_windowInitialized)
+            DrawTelemetryGraph();
+    }
+
+    private void RefreshTelemetryDiagnostics()
+    {
+        var samples = _telemetry.Snapshot();
+        var reportsPerSecond = _telemetry.CountReportsSince(TimeSpan.FromSeconds(1));
+        TelemetrySampleCountText.Text = $"{samples.Length} samples";
+        TelemetryRateText.Text = $"{reportsPerSecond} reports/sec";
+        TelemetryAgeText.Text = samples.Length == 0
+            ? "Waiting for input"
+            : $"{(DateTimeOffset.UtcNow - samples[^1].Timestamp).TotalMilliseconds:0} ms ago";
+        TelemetryBufferText.Text = $"{samples.Length} / 360 samples";
+        DrawTelemetryGraph();
+    }
+
+    private void DrawTelemetryGraph()
+    {
+        if (TelemetryGraph is null)
+            return;
+
+        TelemetryGraph.Children.Clear();
+        var samples = _telemetry.Snapshot();
+        var width = Math.Max(1, TelemetryGraph.ActualWidth);
+        var height = Math.Max(1, TelemetryGraph.ActualHeight);
+        const double left = 8;
+        const double right = 8;
+        var plotWidth = Math.Max(1, width - left - right);
+        var laneHeight = height / 3.0;
+        var gridBrush = new SolidColorBrush(Color.FromRgb(43, 48, 58));
+
+        for (var lane = 0; lane <= 3; lane++)
+        {
+            var y = lane * laneHeight;
+            TelemetryGraph.Children.Add(new Line
+            {
+                X1 = left, X2 = left + plotWidth, Y1 = y, Y2 = y,
+                Stroke = gridBrush, StrokeThickness = 0.8
+            });
+        }
+
+        for (var division = 1; division < 8; division++)
+        {
+            var x = left + plotWidth * division / 8.0;
+            TelemetryGraph.Children.Add(new Line
+            {
+                X1 = x, X2 = x, Y1 = 0, Y2 = height,
+                Stroke = gridBrush, StrokeThickness = 0.6,
+                Opacity = 0.7
+            });
+        }
+
+        if (samples.Length < 2)
+            return;
+
+        var steeringPoints = new PointCollection();
+        var throttlePoints = new PointCollection();
+        var brakePoints = new PointCollection();
+        for (var i = 0; i < samples.Length; i++)
+        {
+            var x = left + i / (double)(samples.Length - 1) * plotWidth;
+            var steeringY = laneHeight * 0.5 - samples[i].Steering * laneHeight * 0.42;
+            var throttleY = laneHeight + laneHeight * (1.0 - samples[i].Throttle / 100.0) * 0.84 + laneHeight * 0.08;
+            var brakeY = laneHeight * 2 + laneHeight * (1.0 - samples[i].Brake / 100.0) * 0.84 + laneHeight * 0.08;
+            steeringPoints.Add(new Point(x, steeringY));
+            throttlePoints.Add(new Point(x, throttleY));
+            brakePoints.Add(new Point(x, brakeY));
+        }
+
+        AddTelemetryTrace(steeringPoints, Color.FromRgb(240, 68, 82), 2.0);
+        AddTelemetryTrace(throttlePoints, Color.FromRgb(230, 230, 230), 1.6);
+        AddTelemetryTrace(brakePoints, Color.FromRgb(140, 150, 168), 1.6);
+    }
+
+    private void AddTelemetryTrace(PointCollection points, Color color, double thickness)
+    {
+        TelemetryGraph.Children.Add(new Polyline
+        {
+            Points = points,
+            Stroke = new SolidColorBrush(color),
+            StrokeThickness = thickness,
+            StrokeLineJoin = PenLineJoin.Round,
+            StrokeStartLineCap = PenLineCap.Round,
+            StrokeEndLineCap = PenLineCap.Round
+        });
     }
 
     private static void SetValueWithRaw(System.Windows.Controls.TextBlock target, ushort raw, string value)
