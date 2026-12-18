@@ -26,7 +26,15 @@ public partial class MainWindow : Window
     private int _wizardStep;
     private WheelReport? _latestReport;
     private readonly WheelTelemetryBuffer _telemetry = new(360);
+    private readonly Queue<DateTimeOffset> _recentInputReports = new();
+    private readonly System.Windows.Threading.DispatcherTimer _telemetryTimer = new()
+    {
+        Interval = TimeSpan.FromMilliseconds(33)
+    };
+    private double _telemetrySteering, _telemetryThrottle, _telemetryBrake;
+    private bool _hasTelemetryValue;
     private int _telemetryUiCounter;
+    private DateTimeOffset? _lastPhysicalInputAt;
     private string _activeProfile = "Default";
     private readonly Dictionary<string, WheelCalibration> _profiles = new(StringComparer.OrdinalIgnoreCase);
     private ushort _wizardCenter, _wizardSteeringMinimum, _wizardSteeringMaximum;
@@ -91,6 +99,11 @@ public partial class MainWindow : Window
         LoadSavedProfiles();
         UpdateResponseSettings();
         RefreshProfileSelector();
+
+        // Keep the oscilloscope on a steady 30 Hz sampling clock instead of
+        // tying its animation cadence to the wheel's variable report stream.
+        _telemetryTimer.Tick += TelemetryTimer_Tick;
+        _telemetryTimer.Start();
     }
 
     private async void StartButton_Click(object sender, RoutedEventArgs e)
@@ -781,12 +794,12 @@ public partial class MainWindow : Window
         var throttle = ((int)throttleAxis - short.MinValue) / 65535.0 * 100.0;
         var brake = brakeAxis / 65535.0 * 100.0;
 
-        _telemetry.Add(steering, throttle, brake);
-        if (++_telemetryUiCounter >= 4)
-        {
-            _telemetryUiCounter = 0;
-            RefreshTelemetryDiagnostics();
-        }
+        _telemetrySteering = steering;
+        _telemetryThrottle = throttle;
+        _telemetryBrake = brake;
+        _hasTelemetryValue = true;
+        _lastPhysicalInputAt = DateTimeOffset.UtcNow;
+        _recentInputReports.Enqueue(_lastPhysicalInputAt.Value);
 
         SetValueWithRaw(SteeringValue, report.SteeringRaw,
             steering.ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture));
@@ -798,6 +811,24 @@ public partial class MainWindow : Window
         UpdateButtonIndicators(report);
     }
 
+    private void TelemetryTimer_Tick(object? sender, EventArgs e)
+    {
+        var now = DateTimeOffset.UtcNow;
+        while (_recentInputReports.Count > 0 && now - _recentInputReports.Peek() > TimeSpan.FromSeconds(1))
+            _recentInputReports.Dequeue();
+
+        if (_hasTelemetryValue)
+            _telemetry.Add(_telemetrySteering, _telemetryThrottle, _telemetryBrake);
+
+        // Render at 15 Hz while sampling at 30 Hz: smooth motion without
+        // rebuilding the graph for every individual USB report.
+        if (++_telemetryUiCounter >= 2)
+        {
+            _telemetryUiCounter = 0;
+            RefreshTelemetryDiagnostics();
+        }
+    }
+
     private void TelemetryGraph_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (_windowInitialized)
@@ -807,12 +838,12 @@ public partial class MainWindow : Window
     private void RefreshTelemetryDiagnostics()
     {
         var samples = _telemetry.Snapshot();
-        var reportsPerSecond = _telemetry.CountReportsSince(TimeSpan.FromSeconds(1));
+        var reportsPerSecond = _recentInputReports.Count;
         TelemetrySampleCountText.Text = $"{samples.Length} samples";
         TelemetryRateText.Text = $"{reportsPerSecond} reports/sec";
-        TelemetryAgeText.Text = samples.Length == 0
+        TelemetryAgeText.Text = _lastPhysicalInputAt is null
             ? "Waiting for input"
-            : $"{(DateTimeOffset.UtcNow - samples[^1].Timestamp).TotalMilliseconds:0} ms ago";
+            : $"{(DateTimeOffset.UtcNow - _lastPhysicalInputAt.Value).TotalMilliseconds:0} ms ago";
         TelemetryBufferText.Text = $"{samples.Length} / 360 samples";
         DrawTelemetryGraph();
     }
