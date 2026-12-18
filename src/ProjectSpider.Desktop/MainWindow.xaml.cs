@@ -703,6 +703,18 @@ public partial class MainWindow : Window
             defaultResponse.Add(new Point(graphX, defaultY));
         }
 
+        // Draw the fixed stock/linear reference first so the tuned response
+        // is layered over it, keeping the dashed guide behind the active curve.
+        canvas.Children.Add(new Polyline
+        {
+            Points = defaultResponse,
+            Stroke = new SolidColorBrush(Color.FromRgb(168, 173, 184)),
+            StrokeThickness = 1.25,
+            Opacity = 0.82,
+            StrokeDashArray = new DoubleCollection { 3.5, 3 },
+            StrokeLineJoin = PenLineJoin.Round
+        });
+
         // Dark under-stroke gives the active response a little depth without
         // changing the graph's values or the response sent to the wheel.
         canvas.Children.Add(new Polyline
@@ -722,18 +734,6 @@ public partial class MainWindow : Window
             StrokeLineJoin = PenLineJoin.Round,
             StrokeStartLineCap = PenLineCap.Round,
             StrokeEndLineCap = PenLineCap.Round
-        });
-
-        // Draw the fixed stock/linear curve last so it remains visible even
-        // when the tuned response is still at its untouched default values.
-        canvas.Children.Add(new Polyline
-        {
-            Points = defaultResponse,
-            Stroke = new SolidColorBrush(Color.FromRgb(168, 173, 184)),
-            StrokeThickness = 1.25,
-            Opacity = 0.82,
-            StrokeDashArray = new DoubleCollection { 3.5, 3 },
-            StrokeLineJoin = PenLineJoin.Round
         });
 
         canvas.Children.Add(new Rectangle
