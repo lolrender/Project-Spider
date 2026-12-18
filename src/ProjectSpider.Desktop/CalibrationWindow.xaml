@@ -123,7 +123,7 @@
             <StackPanel>
                 <TextBlock Text="CAPTURE STATUS" Style="{StaticResource SectionLabel}"/>
                 <TextBlock x:Name="CaptureText"
-                           Text="Live steering, throttle, and brake readings are active below."
+                           Text="Live input for the current step is shown above."
                            FontFamily="Consolas" FontSize="11"
                            Foreground="{StaticResource MutedBrush}"
                            TextWrapping="Wrap" Margin="0,7,0,0"/>
