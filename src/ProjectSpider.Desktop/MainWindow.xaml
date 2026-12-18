@@ -180,6 +180,74 @@
                 </ScrollViewer>
             </TabItem>
 
+            <TabItem Header="LIVE DATA">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,14,0,8">
+                        <TextBlock Text="LIVE INPUT OSCILLOSCOPE" Style="{StaticResource SectionLabel}" />
+                        <TextBlock Text="A rolling view of the calibrated values being sent to the virtual wheel."
+                                   Foreground="{StaticResource MutedBrush}" FontSize="11"
+                                   TextWrapping="Wrap" Margin="0,5,0,12" />
+                        <Border Background="{StaticResource PanelBrush}"
+                                BorderBrush="{StaticResource PanelBorderBrush}"
+                                BorderThickness="1" CornerRadius="5" Padding="12">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <TextBlock Text="INPUT HISTORY" Style="{StaticResource SectionLabel}" />
+                                    <TextBlock x:Name="TelemetrySampleCountText" Text="0 samples"
+                                               HorizontalAlignment="Right" FontSize="10"
+                                               Foreground="{StaticResource MutedBrush}" />
+                                </Grid>
+                                <Canvas x:Name="TelemetryGraph" Height="220"
+                                        Background="#0B0D11" ClipToBounds="True"
+                                        SizeChanged="TelemetryGraph_SizeChanged" />
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <TextBlock Text="STEERING" Foreground="#F04452" FontSize="10" Margin="0,0,16,0" />
+                                    <TextBlock Text="THROTTLE" Foreground="#E6E6E6" FontSize="10" Margin="0,0,16,0" />
+                                    <TextBlock Text="BRAKE" Foreground="#8C96A8" FontSize="10" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="CONNECTION DIAGNOSTICS" Style="{StaticResource SectionLabel}"
+                                   Margin="0,16,0,8" />
+                        <Border Background="{StaticResource PanelBrush}"
+                                BorderBrush="{StaticResource PanelBorderBrush}"
+                                BorderThickness="1" CornerRadius="5" Padding="14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="INPUT RATE" Style="{StaticResource SectionLabel}" />
+                                    <TextBlock x:Name="TelemetryRateText" Text="0 reports/sec"
+                                               Style="{StaticResource DataText}" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="LAST INPUT" Style="{StaticResource SectionLabel}" />
+                                    <TextBlock x:Name="TelemetryAgeText" Text="Waiting for input"
+                                               Style="{StaticResource DataText}" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Margin="0,12,0,0">
+                                    <TextBlock Text="BUFFER" Style="{StaticResource SectionLabel}" />
+                                    <TextBlock x:Name="TelemetryBufferText" Text="Ready"
+                                               FontSize="12" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,12,0,0">
+                                    <TextBlock Text="USB DEVICE" Style="{StaticResource SectionLabel}" />
+                                    <TextBlock Text="Thrustmaster 044F:B671"
+                                               FontSize="12" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <TabItem Header="SETTINGS">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
