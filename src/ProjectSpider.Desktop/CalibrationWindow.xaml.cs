@@ -21,7 +21,7 @@ public partial class CalibrationWindow : Window
         StepProgressBar.Value = Math.Clamp(step, 0, 6);
         InstructionText.Text = instruction;
         CaptureText.Text = captureText;
-        ShowStepDiagram(step);
+        ShowActiveGauge(step);
         NextButton.Content = nextButtonText;
         NextButton.IsEnabled = true;
     }
@@ -31,41 +31,28 @@ public partial class CalibrationWindow : Window
         CaptureText.Text = text;
     }
 
-    private void ShowStepDiagram(int step)
+    private void ShowActiveGauge(int step)
     {
-        ConnectionDiagram.Visibility = step == 1 ? Visibility.Visible : Visibility.Collapsed;
-        SteeringDiagram.Visibility = step >= 2 && step <= 4 ? Visibility.Visible : Visibility.Collapsed;
-        ThrottleDiagram.Visibility = step == 5 ? Visibility.Visible : Visibility.Collapsed;
-        BrakeDiagram.Visibility = step == 6 ? Visibility.Visible : Visibility.Collapsed;
-        CompletionDiagram.Visibility = Visibility.Collapsed;
-
-        if (step >= 2 && step <= 4)
-        {
-            SteeringDiagramGuide.Text = step switch
-            {
-                2 => "KEEP THE WHEEL CENTERED",
-                3 => "TURN FULLY LEFT",
-                4 => "TURN FULLY RIGHT",
-                _ => "STEERING"
-            };
-            LeftTurnArrow.Opacity = step == 3 ? 1.0 : 0.2;
-            RightTurnArrow.Opacity = step == 4 ? 1.0 : 0.2;
-        }
-
-        ThrottleProgressBar.Opacity = step == 5 ? 1.0 : 0.55;
-        BrakeProgressBar.Opacity = step == 6 ? 1.0 : 0.55;
-        SteeringProgressBar.Opacity = step >= 2 && step <= 4 ? 1.0 : 0.55;
+        ConnectionCheckPanel.Visibility = step == 1 ? Visibility.Visible : Visibility.Collapsed;
+        SteeringGaugePanel.Visibility = step >= 2 && step <= 4 ? Visibility.Visible : Visibility.Collapsed;
+        ThrottleGaugePanel.Visibility = step == 5 ? Visibility.Visible : Visibility.Collapsed;
+        BrakeGaugePanel.Visibility = step == 6 ? Visibility.Visible : Visibility.Collapsed;
+        CompletionPanel.Visibility = Visibility.Collapsed;
     }
 
     public void UpdateLiveInputs(ushort throttle, ushort brake, ushort steering, ushort pedalMaximum)
     {
         var maximum = Math.Max(1, (int)pedalMaximum);
-        ThrottleProgressBar.Value = Math.Clamp(throttle / (double)maximum * 100.0, 0.0, 100.0);
-        BrakeProgressBar.Value = Math.Clamp(brake / (double)maximum * 100.0, 0.0, 100.0);
-        ThrottleRawText.Text = $"{throttle} / {pedalMaximum}";
-        BrakeRawText.Text = $"{brake} / {pedalMaximum}";
-        SteeringRawText.Text = steering.ToString();
-        SteeringProgressBar.Value = steering;
+        var throttlePercent = Math.Clamp(throttle / (double)maximum * 100.0, 0.0, 100.0);
+        var brakePercent = Math.Clamp(brake / (double)maximum * 100.0, 0.0, 100.0);
+        var steeringPercent = Math.Clamp(steering / 65535.0 * 100.0, 0.0, 100.0);
+
+        ThrottleProgressBar.Value = throttlePercent;
+        BrakeProgressBar.Value = brakePercent;
+        SteeringProgressBar.Value = steeringPercent;
+        ThrottleValueText.Text = $"{throttlePercent:0.0}%";
+        BrakeValueText.Text = $"{brakePercent:0.0}%";
+        SteeringValueText.Text = steering.ToString();
     }
 
     public void ShowComplete(string summary)
@@ -75,14 +62,11 @@ public partial class CalibrationWindow : Window
         StepProgressBar.Value = 6;
         InstructionText.Text = "All six stages are complete. Your captured ranges have been saved and applied.";
         CaptureText.Text = summary;
-        ConnectionDiagram.Visibility = Visibility.Collapsed;
-        SteeringDiagram.Visibility = Visibility.Collapsed;
-        ThrottleDiagram.Visibility = Visibility.Collapsed;
-        BrakeDiagram.Visibility = Visibility.Collapsed;
-        CompletionDiagram.Visibility = Visibility.Visible;
-        ThrottleProgressBar.Opacity = 0.55;
-        BrakeProgressBar.Opacity = 0.55;
-        SteeringProgressBar.Opacity = 0.55;
+        ConnectionCheckPanel.Visibility = Visibility.Collapsed;
+        SteeringGaugePanel.Visibility = Visibility.Collapsed;
+        ThrottleGaugePanel.Visibility = Visibility.Collapsed;
+        BrakeGaugePanel.Visibility = Visibility.Collapsed;
+        CompletionPanel.Visibility = Visibility.Visible;
         NextButton.Content = "DONE";
         CancelButton.Visibility = Visibility.Collapsed;
     }
