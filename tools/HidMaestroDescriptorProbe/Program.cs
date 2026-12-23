@@ -60,7 +60,7 @@ var axesMatch = expectedAxes.All(actualAxes.Contains) &&
 var descriptorHex = profile.DescriptorHex?.ToLowerInvariant() ?? string.Empty;
 var validPedalRanges =
     descriptorHex.Contains("0501093216008026ff7f950175108102") &&
-    descriptorHex.Contains("05010935150026ffff950175108102");
+    descriptorHex.Contains("0501093516008026ff7f950175108102");
 var profileMatches =
     profile.Type == "wheel" &&
     axesMatch &&
@@ -129,17 +129,17 @@ static bool RunEncoderChecks()
         (
             "Centered wheel and released pedals",
             new WheelReport(0x8000, 0, 0, 0, 0),
-            "0000008000000008"
+            "0000008000800008"
         ),
         (
             "Full steering and pedal ranges",
             new WheelReport(0x0000, 1023, 1023, 0, 0),
-            "0080ff7fffff0008"
+            "0080ff7fff7f0008"
         ),
         (
             "All eight physical buttons",
             new WheelReport(0x8000, 0, 0, 0xFC, 0x30),
-            "000000800000ff08"
+            "000000800080ff08"
         ),
         (
             "Diagonal D-pad maps to hat direction",
@@ -149,12 +149,12 @@ static bool RunEncoderChecks()
         (
             "Opposing D-pad directions map to neutral",
             new WheelReport(0x8000, 0, 0, 0, 0x03),
-            "0000008000000008"
+            "0000008000800008"
         ),
         (
             "Out-of-range pedal values are clamped",
             new WheelReport(0xFFFF, ushort.MaxValue, ushort.MaxValue, 0, 0),
-            "ff7fff7fffff0008"
+            "ff7fff7fff7f0008"
         )
     };
 
@@ -203,13 +203,13 @@ static bool RunCalibrationChecks()
         brakeMaximum: 950);
 
     var customEndpoints = Convert.ToHexString(HidWheelReportEncoder.Encode(
-        new WheelReport(50000, 100, 950, 0, 0), custom)) == "FF7F0080FFFF0008";
+        new WheelReport(50000, 100, 950, 0, 0), custom)) == "FF7F0080FF7F0008";
 
     var deadzoneBoundary = Convert.ToHexString(HidWheelReportEncoder.Encode(
         new WheelReport(32000, 100, 50, 0, 0), custom)) == "0000008000000008";
 
     var deadzoneRescales = Convert.ToHexString(HidWheelReportEncoder.Encode(
-        new WheelReport(34000, 500, 950, 0, 0), custom)) == "390E0000FFFF0008";
+        new WheelReport(34000, 500, 950, 0, 0), custom)) == "390E0000FF7F0008";
 
     var customEndpointActual = Convert.ToHexString(HidWheelReportEncoder.Encode(
         new WheelReport(50000, 100, 950, 0, 0), custom));
@@ -237,11 +237,11 @@ static bool RunCalibrationChecks()
     Console.WriteLine($"  {(invalidRangeRejected ? "PASS" : "FAIL")}: invalid calibration ranges are rejected");
 
     if (!customEndpoints)
-        Console.WriteLine($"    Custom endpoints expected: ff7f0080ffff0008; actual: {customEndpointActual}");
+        Console.WriteLine($"    Custom endpoints expected: ff7f0080ff7f0008; actual: {customEndpointActual}");
     if (!deadzoneBoundary)
         Console.WriteLine($"    Deadzone center expected: 0000008000000008; actual: {deadzoneBoundaryActual}");
     if (!deadzoneRescales)
-        Console.WriteLine($"    Deadzone rescale expected: 390e0000ffff0008; actual: {deadzoneRescalesActual}");
+        Console.WriteLine($"    Deadzone rescale expected: 390e0000ff7f0008; actual: {deadzoneRescalesActual}");
 
     return defaultMatchesLegacy && customEndpoints && deadzoneBoundary &&
            deadzoneRescales && invalidRangeRejected;
