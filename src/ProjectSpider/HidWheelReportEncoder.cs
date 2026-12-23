@@ -64,7 +64,7 @@ public static class HidWheelReportEncoder
             calibration.ThrottleMaximum,
             calibration.ThrottleDeadzone,
             calibration.ThrottleCurve);
-        var brake = ScaleUnsignedPedal(
+        var brake = ScalePedal(
             report.BrakeRaw,
             calibration.BrakeMinimum,
             calibration.BrakeMaximum,
@@ -73,7 +73,7 @@ public static class HidWheelReportEncoder
 
         BinaryPrimitives.WriteInt16LittleEndian(destination.Slice(0, 2), steering);
         BinaryPrimitives.WriteInt16LittleEndian(destination.Slice(2, 2), throttle);
-        BinaryPrimitives.WriteUInt16LittleEndian(destination.Slice(4, 2), brake);
+        BinaryPrimitives.WriteInt16LittleEndian(destination.Slice(4, 2), brake);
 
         destination[6] = EncodeButtons(report);
         destination[7] = EncodeHat(report);
