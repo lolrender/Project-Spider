@@ -29,8 +29,8 @@ public static class HidMaestroWheelDescriptor
             .AddAxis(
                 HMAxis.Rz,
                 bits: 16,
-                logicalMin: 0,
-                logicalMax: ushort.MaxValue)
+                logicalMin: -32768,
+                logicalMax: 32767)
             .AddButtons(8)
             .AddHat(8);
     }
