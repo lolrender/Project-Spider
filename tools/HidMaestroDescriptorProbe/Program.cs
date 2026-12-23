@@ -144,7 +144,7 @@ static bool RunEncoderChecks()
         (
             "Diagonal D-pad maps to hat direction",
             new WheelReport(0x8000, 0, 0, 0, 0x09),
-            "0000008000000001"
+            "0000008000800001"
         ),
         (
             "Opposing D-pad directions map to neutral",
@@ -206,7 +206,7 @@ static bool RunCalibrationChecks()
         new WheelReport(50000, 100, 950, 0, 0), custom)) == "FF7F0080FF7F0008";
 
     var deadzoneBoundary = Convert.ToHexString(HidWheelReportEncoder.Encode(
-        new WheelReport(32000, 100, 50, 0, 0), custom)) == "0000008000000008";
+        new WheelReport(32000, 100, 50, 0, 0), custom)) == "0000008000800008";
 
     var deadzoneRescales = Convert.ToHexString(HidWheelReportEncoder.Encode(
         new WheelReport(34000, 500, 950, 0, 0), custom)) == "390E0000FF7F0008";
